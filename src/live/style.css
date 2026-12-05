@@ -70,7 +70,7 @@ nav .nav-cta:hover { background: var(--paper); color: var(--night); text-decorat
 
 /* ---------- The flight ---------- */
 #flight { position: relative; z-index: 2; height: 760vh; }
-#unis { position: relative; z-index: 2; height: 900vh; }
+#unis { position: relative; z-index: 2; height: 1500vh; }
 
 /* One file, two views (see the script at the top of index.html). */
 html[data-view='unis'] .only-home { display: none; }
@@ -166,6 +166,8 @@ h1 {
 .no-gl .stage { position: static; height: auto; display: block; padding-top: 7rem; }
 .no-gl .chapter { opacity: 1; visibility: visible; transform: none; margin: 0 0 6rem; }
 .no-gl .hint { display: none; }
+
+@media (max-width: 1180px) { nav.only-unis a:not(.nav-cta) { display: none; } }
 
 /* ---------- Small screens ---------- */
 @media (max-width: 820px) {

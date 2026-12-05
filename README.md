@@ -75,7 +75,7 @@ and adjust `width` and `height` in `LANDMARKS` to match its proportions.
 
 ## Universities guide
 
-The address ending `#universities` shows a second view drawn by the same scene: four universities, each with fees, English scores and start months taken from the university's own website.
+The address ending `#universities` shows a second view drawn by the same scene: seven universities, each with fees, English scores and start months taken from the university's own website.
 
 - The words are in `index.html`, in the section with `id="unis"`. Each university has a "Checked on" date. Re-check the figures on the linked official page and update the date when you do.
 - The pictures are illustrations, not photographs. They live in `public/live/unis/`.

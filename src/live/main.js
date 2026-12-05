@@ -98,14 +98,17 @@ function start() {
 
   // ---------- Landmarks: high-resolution cut-outs standing in the clouds ----------
   // near: the scroll position where the plane draws level. ahead: how far in front it sits at that moment.
-  const TRAVEL = VIEW === 'unis' ? 150 : 115; // world units flown over the whole scroll
+  const TRAVEL = VIEW === 'unis' ? 250 : 115; // world units flown over the whole scroll
   const LANDMARKS =
     VIEW === 'unis'
       ? [
-          { file: '/live/unis/greenwich.webp', near: 0.2, ahead: 14.5, side: -4.6, base: -1.5, width: 11, height: 7.3 },
-          { file: '/live/unis/east-london.webp', near: 0.44, ahead: 14.5, side: -4.6, base: -1.5, width: 11, height: 7.3 },
-          { file: '/live/unis/coventry.webp', near: 0.68, ahead: 14.5, side: -4.6, base: -1.5, width: 11, height: 7.3 },
-          { file: '/live/unis/hertfordshire.webp', near: 0.985, ahead: 14.5, side: -4.6, base: -1.5, width: 11, height: 7.3 },
+          { file: '/live/unis/greenwich.webp', near: 0.12, ahead: 14.5, side: -4.6, base: -1.5, width: 11, height: 7.3 },
+          { file: '/live/unis/east-london.webp', near: 0.263, ahead: 14.5, side: -4.6, base: -1.5, width: 11, height: 7.3 },
+          { file: '/live/unis/middlesex.webp', near: 0.406, ahead: 14.5, side: -4.6, base: -1.5, width: 11, height: 7.3 },
+          { file: '/live/unis/hertfordshire.webp', near: 0.549, ahead: 14.5, side: -4.6, base: -1.5, width: 11, height: 7.3 },
+          { file: '/live/unis/anglia-ruskin.webp', near: 0.692, ahead: 14.5, side: -4.6, base: -1.5, width: 11, height: 7.3 },
+          { file: '/live/unis/coventry.webp', near: 0.835, ahead: 14.5, side: -4.6, base: -1.5, width: 11, height: 7.3 },
+          { file: '/live/unis/birmingham-city.webp', near: 0.978, ahead: 14.5, side: -4.6, base: -1.5, width: 11, height: 7.3 },
         ]
       : [
           { file: '/live/uni.webp', near: 0.4, ahead: 17, side: -4.6, base: -1.5, width: 11, height: 7.3 },
@@ -224,7 +227,7 @@ function start() {
   // Keyframed values along the scroll: [position, value] pairs, eased between.
   const CAM_ANGLE =
     VIEW === 'unis'
-      ? [[0, 2.55], [0.2, 2.5], [0.32, 2.72], [0.44, 2.5], [0.56, 2.72], [0.68, 2.5], [0.84, 2.72], [0.98, 2.5], [1, 2.5]]
+      ? [[0, 2.55], [0.12, 2.5], [0.192, 2.72], [0.263, 2.5], [0.335, 2.72], [0.406, 2.5], [0.478, 2.72], [0.549, 2.5], [0.621, 2.72], [0.692, 2.5], [0.763, 2.72], [0.835, 2.5], [0.906, 2.72], [0.978, 2.5], [1, 2.5]]
       : [[0, 2.5], [0.1, 2.5], [0.19, 1.7], [0.29, 2.62], [0.46, 2.5], [0.54, 2.75], [0.72, 2.55], [0.86, 2.75], [1, 2.9]];
   const CAM_RADIUS =
     VIEW === 'unis'
