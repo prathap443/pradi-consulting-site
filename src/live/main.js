@@ -4,6 +4,7 @@ import * as THREE from '../vendor/three.module.min.js';
 import '@fontsource-variable/fraunces/full.css';
 import '@fontsource-variable/instrument-sans';
 import './style.css';
+import { createGlobe } from './globe.js';
 import { createClouds } from './clouds.js';
 
 // Two views share this file: the home flight, and the universities guide (address ends #universities).
@@ -196,6 +197,10 @@ function start() {
     lanterns.add(g);
   }
   scene.add(lanterns);
+
+  // ---------- The globe on the opening screen (home view only) ----------
+  const globe = VIEW === 'home' ? createGlobe() : null;
+  if (globe) scene.add(globe.group);
 
   // ---------- Light: one day, from first light to dusk ----------
   const c = (hex) => new THREE.Color(hex);
@@ -416,6 +421,8 @@ function start() {
       d.body.material.opacity = arrive;
       d.light.material.opacity = arrive * (0.42 + 0.12 * Math.sin(time * 1.3 + d.phase));
     }
+
+    if (globe) globe.update(p, time, camera, sunDir, renderer.domElement.height, reduced);
 
     // Skip drawing once the flight has scrolled out of view behind the sections below.
     if (flight.getBoundingClientRect().bottom > 0) {
