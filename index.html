@@ -8,108 +8,98 @@
       name="description"
       content="Pradi Consulting guides students into UK universities, moves organisations onto the cloud and builds software people use every day. A UK company since 2012."
     />
-    <meta name="theme-color" content="#0d1433" />
+    <meta name="theme-color" content="#070c34" />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
   </head>
   <body>
-    <a class="skip" href="#company">Skip the film</a>
+    <a class="skip" href="#company">Skip the flight</a>
+
+    <!-- The live scene: clouds, sky, paper aeroplane, landmarks and lanterns, drawn by src/live/main.js -->
+    <canvas id="gl" aria-hidden="true"></canvas>
+    <div id="scrim" aria-hidden="true"></div>
 
     <header class="top">
       <a class="wordmark" href="#top" data-p="0" aria-label="Pradi Consulting, back to the start">
         <svg viewBox="0 0 32 32" width="26" height="26" aria-hidden="true">
           <path d="M2 14 30 3 19 29l-4-11z" fill="currentColor" />
-          <path d="M15 18 30 3" stroke="#0d1433" stroke-width="1.4" fill="none" />
         </svg>
         <span>Pradi Consulting</span>
       </a>
       <nav aria-label="Main">
-        <a href="#study" data-p="0.34">Study in the UK</a>
-        <a href="#cloud" data-p="0.665">Cloud services</a>
-        <a href="#products" data-p="0.985">Software</a>
+        <a href="#study" data-p="0.37">Study in the UK</a>
+        <a href="#cloud" data-p="0.64">Cloud services</a>
+        <a href="#products" data-p="0.97">Software</a>
         <a class="nav-cta" href="#contact">Get in touch</a>
       </nav>
     </header>
 
     <main id="top">
       <!--
-        The film. The page stays pinned while one continuous flight plays as you scroll:
-        ledge at dawn, a university above the clouds, a glass city, lanterns at dusk.
-        Frames are in public/media/film (see README to replace them).
+        The flight. The page stays pinned while you scroll from first light to dusk.
+        data-from / data-to on each block say when its words are on screen (0 = start, 1 = end).
       -->
-      <section class="film" id="film" aria-label="Pradi Consulting, told as one flight">
+      <section id="flight" aria-label="Pradi Consulting, told as one flight">
         <div class="stage">
-          <canvas id="film-canvas" aria-hidden="true"></canvas>
-          <div class="scrim" aria-hidden="true"></div>
+          <article class="chapter chapter-hero" data-from="-1" data-to="0.07">
+            <h1>Go further.</h1>
+            <p class="lede">
+              Pradi Consulting guides students into UK universities, moves organisations onto
+              the cloud and builds software people use every day.
+            </p>
+            <p class="hint">Scroll to fly. Move your mouse to steer.</p>
+          </article>
 
-          <div class="chapters">
-            <article class="chapter chapter-hero" data-from="-1" data-to="0.075">
-              <h1>Go further.</h1>
-              <p class="lede">
-                Pradi Consulting guides students into UK universities, moves organisations
-                onto the cloud and builds software people use every day.
-              </p>
-              <p class="hint">Scroll to take off</p>
-            </article>
+          <article class="chapter" id="study" data-from="0.29" data-to="0.45">
+            <h2>Study in the UK</h2>
+            <p class="lede">
+              From choosing a course to your first week on campus, with someone in the UK on
+              your side the whole way.
+            </p>
+            <ul>
+              <li>The right course and university for your grades, budget and plans</li>
+              <li>Every application and document checked before it is sent</li>
+              <li>Interview practice, so you can explain your choices with confidence</li>
+              <li>Help getting ready to travel and settle in</li>
+            </ul>
+            <p class="actions"><a class="button" href="#contact">Ask about studying in the UK</a></p>
+          </article>
 
-            <article class="chapter" id="study" data-from="0.25" data-to="0.43">
-              <h2>Study in the UK</h2>
-              <p class="lede">
-                From choosing a course to your first week on campus, with someone in the UK
-                on your side the whole way.
-              </p>
-              <ul>
-                <li>The right course and university for your grades, budget and plans</li>
-                <li>Every application and document checked before it is sent</li>
-                <li>Interview practice, so you can explain your choices with confidence</li>
-                <li>Help getting ready to travel and settle in</li>
-              </ul>
-              <p class="actions"><a class="button" href="#contact">Ask about studying in the UK</a></p>
-            </article>
+          <article class="chapter" id="cloud" data-from="0.56" data-to="0.72">
+            <h2>Cloud services</h2>
+            <p class="lede">
+              Fourteen years of building cloud and data systems for UK government and
+              enterprise teams.
+            </p>
+            <ul>
+              <li>Moving systems and data to the cloud without losing a number</li>
+              <li>Data platforms, reporting and analytics on Microsoft Azure</li>
+              <li>Rescue for systems that are slow, fragile or failing overnight</li>
+            </ul>
+            <p class="actions"><a class="button" href="#contact">Talk to us about a project</a></p>
+          </article>
 
-            <article class="chapter" id="cloud" data-from="0.575" data-to="0.76">
-              <h2>Cloud services</h2>
-              <p class="lede">
-                Fourteen years of building cloud and data systems for UK government and
-                enterprise teams.
-              </p>
-              <ul>
-                <li>Moving systems and data to the cloud without losing a number</li>
-                <li>Data platforms, reporting and analytics on Microsoft Azure</li>
-                <li>Rescue for systems that are slow, fragile or failing overnight</li>
-              </ul>
-              <p class="actions"><a class="button" href="#contact">Talk to us about a project</a></p>
-            </article>
-
-            <article class="chapter" id="products" data-from="0.9" data-to="2">
-              <h2>Software we make</h2>
-              <p class="lede">We build and run our own products, used by people every day.</p>
-              <ul class="products">
-                <li>
-                  <a href="https://roledone.com" rel="noopener"><strong>Roledone</strong></a>
-                  <span>An AI coach for CVs and interviews</span>
-                </li>
-                <li>
-                  <a href="https://nutrieat.co.uk" rel="noopener"><strong>NutriEat</strong></a>
-                  <span>Meal tracking and nutrition coaching</span>
-                </li>
-                <li>
-                  <a href="https://nutri-gym.replit.app" rel="noopener"><strong>Nutri Gym</strong></a>
-                  <span>Workout plans with a video for every exercise</span>
-                </li>
-                <li>
-                  <a href="https://wellbeing-app.replit.app" rel="noopener"><strong>Wellbeing</strong></a>
-                  <span>A mood journal, soundscapes and a coach</span>
-                </li>
-              </ul>
-            </article>
-          </div>
-
-          <ol class="rail" aria-hidden="true">
-            <li data-at="0"></li>
-            <li data-at="0.34"></li>
-            <li data-at="0.665"></li>
-            <li data-at="0.985"></li>
-          </ol>
+          <article class="chapter" id="products" data-from="0.88" data-to="2">
+            <h2>Software we make</h2>
+            <p class="lede">We build and run our own products, used by people every day.</p>
+            <ul class="products">
+              <li>
+                <a href="https://roledone.com" rel="noopener"><strong>Roledone</strong></a>
+                <span>An AI coach for CVs and interviews</span>
+              </li>
+              <li>
+                <a href="https://nutrieat.co.uk" rel="noopener"><strong>NutriEat</strong></a>
+                <span>Meal tracking and nutrition coaching</span>
+              </li>
+              <li>
+                <a href="/apps/nutri-gym.html"><strong>Nutri Gym</strong></a>
+                <span>Workout plans with a video for every exercise</span>
+              </li>
+              <li>
+                <a href="/apps/wellbeing.html"><strong>Wellbeing</strong></a>
+                <span>A mood journal, soundscapes and a coach</span>
+              </li>
+            </ul>
+          </article>
         </div>
       </section>
 
@@ -117,8 +107,8 @@
         <div class="ground-in">
           <h2>A UK company since 2012</h2>
           <p class="lede">
-            Pradi Consulting Limited is based in London. We are small on purpose: the
-            person you speak to is the person who does the work.
+            Pradi Consulting Limited is based in London. We are small on purpose: the person
+            you speak to is the person who does the work.
           </p>
           <ul class="facts">
             <li><strong>14 years</strong><span>trading in the UK</span></li>
@@ -130,20 +120,20 @@
         <div class="ground-in contact" id="contact">
           <h2>Get in touch</h2>
           <p class="lede">
-            Tell us where you want to get to: a university place, a cloud project or a
-            product idea. We'll tell you plainly whether we can help.
+            Tell us where you want to get to: a university place, a cloud project or a product
+            idea. We'll tell you plainly whether we can help.
           </p>
           <!-- TODO: replace with the real Pradi Consulting address -->
-          <p class="actions"><a class="button button-light" href="mailto:hello@example.com">hello@example.com</a></p>
+          <p class="actions"><a class="button button-gold" href="mailto:hello@example.com">hello@example.com</a></p>
         </div>
 
         <footer class="foot">
           <p>© <span id="year">2026</span> Pradi Consulting Limited. Registered in England and Wales.</p>
-          <p>Film made with Higgsfield.</p>
+          <p>Drawn live in your browser.</p>
         </footer>
       </section>
     </main>
 
-    <script type="module" src="/src/main.js"></script>
+    <script type="module" src="/src/live/main.js"></script>
   </body>
 </html>

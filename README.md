@@ -1,35 +1,41 @@
 # Pradi Consulting website
 
-A cinematic one-page site. The page stays pinned while one continuous film plays
-as you scroll: a paper aeroplane leaves a ledge at dawn, arrives at a university
-above the clouds (study in the UK), climbs to a glass city (cloud services) and
-ends among four lanterns at dusk (software products). The film rests on each
-scene while its words are on screen, then flies to the next.
+A one-page site drawn live in the browser. As you scroll, a paper aeroplane flies
+from first light to dusk over real-time clouds:
 
-The film was made with Higgsfield: four still scenes (GPT Image 2.6) joined by
-three 6-second 1080p clips (the first on Seedance 2.5, the other two on Cinema
-Studio Video, each using one scene as its first frame and the next as its last).
-It is stored as 132 still frames and drawn to a canvas,
-so it plays smoothly forwards and backwards with the scroll.
+1. **Go further.** Dawn over the cloud sea.
+2. **Study in the UK.** A university on an island in the clouds.
+3. **Cloud services.** A city of glass in full daylight.
+4. **Software we make.** Four lanterns at dusk, one per product.
+
+Below the flight are the company and contact sections.
+
+## How it is built
+
+- **Clouds and sky** are ray-marched in a shader (`src/live/clouds.js`) at reduced
+  resolution, and the quality adapts to the device once a second.
+- **The university and the glass city** are high-resolution cut-out images
+  (`public/live/uni.webp`, `public/live/city.webp`) placed inside the 3D scene. They are
+  drawn at full screen sharpness, and the live clouds pass in front of their bases.
+  They always face the camera, so the camera can fly towards and past them but not
+  round behind them.
+- **The plane and the lanterns** are real 3D objects made in code.
+- **three.js** is included as a file (`src/vendor/three.module.min.js`, MIT licence in
+  `src/vendor/three.LICENSE`), so there is nothing extra to install.
+- **Browsers without WebGL 2** get a still image with every section laid out to read.
 
 Built with Vite and plain JavaScript. No framework, no backend, no API keys.
 
-## Run it on Replit
-
-1. Create a new GitHub repository and upload everything in this folder
-   (`node_modules` and `dist` are not in the zip and should not be uploaded).
-2. In Replit: **Create App → Import from GitHub**, pick the repository.
-3. Press **Run**. Replit runs `npm install && npm run dev` and opens the preview.
-4. To publish: **Deploy → Static**. The build command and output folder are
-   already set in `.replit` (`npm install && npm run build`, folder `dist`).
-
-## Run it on your own machine
+## Run it
 
 ```bash
 npm install
-npm run dev      # http://localhost:5173
+npm run dev      # development server
 npm run build    # production files in dist/
 ```
+
+On Replit: press **Run** to preview, and publish as a **Static** deployment
+(build `npm install && npm run build`, public folder `dist`).
 
 ## Things to change before you share the link
 
@@ -44,53 +50,33 @@ All of these are in `index.html`.
 | What the cloud service covers | article `#cloud` |
 | Product names, one-liners and links | article `#products` |
 
-Colours and fonts are at the top of `src/style.css`.
+Colours and fonts are at the top of `src/live/style.css`.
 
-## How the scroll maps to the film
+## Retiming the flight
 
-`src/main.js` has one list, `STOPS`, that says where the film rests and where it
-flies, as fractions of the scroll. Each text block in `index.html` has
-`data-from` and `data-to` saying when it is on screen. Change those numbers to
-retime anything. The film section's total length is `height: 900vh` in
-`src/style.css`; make it larger for a slower film.
+Everything is keyed to scroll progress from 0 (top) to 1 (end of the flight).
 
-## Replace the film
+| To change | Edit |
+| --- | --- |
+| When a block of text is on screen | `data-from` / `data-to` on its `<article>` in `index.html` |
+| Where a menu link jumps to | `data-p` on the link in `index.html` |
+| When each landmark is reached, its size and position | `LANDMARKS` in `src/live/main.js` |
+| The camera path | `CAM_ANGLE`, `CAM_RADIUS`, `CAM_HEIGHT` in `src/live/main.js` |
+| Time of day along the scroll | `DAY` and `KEYS` in `src/live/main.js` |
+| Total scroll length | `#flight { height: 760vh }` in `src/live/style.css` |
 
-1. Make four still scenes and three clips on Higgsfield (clip 1 from scene 1 to
-   scene 2, clip 2 from scene 2 to scene 3, clip 3 from scene 3 to scene 4).
-   Keep the main subject a little right of centre so the words have room.
-2. Download the three MP4s and run:
+Add `#hq` to the page address to pin the clouds at high quality while checking the look.
 
-   ```bash
-   npm run frames -- clip1.mp4 clip2.mp4 clip3.mp4
-   ```
+## Replacing a landmark image
 
-   This needs `ffmpeg`. It writes desktop and phone frames to
-   `public/media/film/` and a `manifest.json`. The script stops with an error if
-   a clip is missing or gives too few frames; it never writes a manifest for a
-   half-made sequence.
-3. Commit the new `public/media/film/` folder.
+Use a PNG or WebP with a transparent background, roughly 2000 pixels wide, with the
+subject filling the frame. Save it over `public/live/uni.webp` or `public/live/city.webp`
+and adjust `width` and `height` in `LANDMARKS` to match its proportions.
 
-To make the download smaller or the picture sharper, set the size and quality
-when you run it (these are the defaults):
+## Left over from the earlier video version
 
-```bash
-LG_W=1440 LG_Q=54 SM_W=800 SM_Q=48 npm run frames -- clip1.mp4 clip2.mp4 clip3.mp4 44
-```
-
-`LG_` is the desktop set and `SM_` the phone set. `W` is the width in pixels, `Q`
-is quality from 0 to 100, and the last number is frames per clip.
-
-The four original stills are in `public/media/scenes/` for reference.
-
-## Files
-
-```
-index.html              all the words on the page
-src/main.js             scroll logic: which frame, which words
-src/film.js             loads and draws the frame sequence
-src/style.css           layout, type and colour
-scripts/make-frames.sh  clips to frame sequence
-public/media/film/      lg/ and sm/ frames plus manifest.json
-public/media/scenes/    the four Higgsfield stills
-```
+These are no longer loaded by the page and can be deleted once you are happy with
+the live version: `src/main.js`, `src/film.js`, `src/style.css`,
+`scripts/make-frames.sh`, the `scripts/patch-*.mjs` files and `public/media/film/`.
+Keep `public/media/scenes/` (used by the no-WebGL fallback) and `public/apps/`
+(the Nutri Gym and Wellbeing pages).
