@@ -1,9 +1,8 @@
-// The globe on the opening screen: continents as dots, and a lit route from Hyderabad to London.
+// The globe on the opening screen: the Earth from space, with a lit route from Hyderabad to London.
 // It hangs in the sky ahead of the plane, half sunk in the clouds, and falls away as the flight begins.
 import * as THREE from '../vendor/three.module.min.js';
-import { LAND } from './globe-land.js';
 
-const RADIUS = 12.5;
+const RADIUS = 14;
 // Where the route starts and ends: [latitude, longitude] in degrees.
 const FROM = [17.38, 78.49]; // Hyderabad
 const TO = [51.51, -0.13]; // London
@@ -52,26 +51,57 @@ const DOT_FRAG = /* glsl */ `
 const BODY_VERT = /* glsl */ `
   varying vec3 vN;
   varying vec3 vW;
+  varying vec2 vUv;
   void main() {
     vec4 world = modelMatrix * vec4(position, 1.0);
     vW = world.xyz;
     vN = normalize(mat3(modelMatrix) * normal);
+    vUv = uv;
     gl_Position = projectionMatrix * viewMatrix * world;
   }
 `;
+// The planet: day side, city lights on the night side, drifting clouds, a glint on the sea, and a blue edge of air.
 const BODY_FRAG = /* glsl */ `
-  uniform vec3 uBody, uRim, uSunDir;
+  uniform sampler2D uDay, uNightTex, uMasks; // uMasks: red = clouds, green = water
+  uniform vec3 uLight, uAir, uWarm;
+  uniform float uFade, uSink0, uSink1, uTime, uReady;
+  varying vec3 vN;
+  varying vec3 vW;
+  varying vec2 vUv;
+  void main() {
+    vec3 n = normalize(vN);
+    vec3 v = normalize(cameraPosition - vW);
+    float ndl = dot(n, uLight);
+    float dayAmt = smoothstep(-0.18, 0.3, ndl);
+    vec3 day = texture2D(uDay, vUv).rgb;
+    float water = texture2D(uMasks, vUv).g;
+    float cloud = texture2D(uMasks, vUv + vec2(uTime * 0.0012, 0.0)).r;
+    cloud = smoothstep(0.02, 0.75, cloud);
+    float shadow = texture2D(uMasks, vUv + vec2(uTime * 0.0012 - 0.004, 0.003)).r;
+    vec3 surf = day * (1.0 - 0.35 * shadow) * 1.12;
+    surf = mix(surf, vec3(1.0), cloud * 0.92);
+    vec3 col = surf * (0.035 + 1.0 * dayAmt) * mix(vec3(1.0), uWarm, 0.5 * (1.0 - dayAmt) + 0.12);
+    float glint = pow(max(dot(reflect(-uLight, n), v), 0.0), 28.0);
+    col += uWarm * glint * water * (1.0 - cloud) * 0.55;
+    vec3 lights = texture2D(uNightTex, vUv).rgb;
+    col += lights * vec3(1.0, 0.78, 0.5) * (1.0 - dayAmt) * (1.0 - cloud) * 1.5;
+    float f = 1.0 - max(dot(n, v), 0.0);
+    col += uAir * pow(f, 2.2) * (0.18 + 0.95 * dayAmt);
+    col = mix(vec3(0.05, 0.07, 0.16), col, uReady);
+    gl_FragColor = vec4(col, smoothstep(uSink0, uSink1, vW.y) * uFade);
+  }
+`;
+const HALO_FRAG = /* glsl */ `
+  uniform vec3 uLight, uAir;
   uniform float uFade, uSink0, uSink1;
   varying vec3 vN;
   varying vec3 vW;
   void main() {
     vec3 n = normalize(vN);
-    float f = 1.0 - max(dot(n, normalize(cameraPosition - vW)), 0.0);
-    float rim = pow(f, 2.6);
-    float lit = 0.5 + 0.5 * dot(n, uSunDir);
-    vec3 col = mix(uBody * (0.7 + 0.5 * lit), uRim, rim * (0.3 + 0.7 * lit));
-    float a = (0.9 + 0.1 * rim) * smoothstep(uSink0, uSink1, vW.y) * uFade;
-    gl_FragColor = vec4(col, a);
+    vec3 v = normalize(cameraPosition - vW);
+    float k = clamp(-dot(n, v) / 0.5, 0.0, 1.0); // 0 at the outer edge of the glow, 1 against the planet
+    float lit = 0.3 + 0.7 * smoothstep(-0.5, 0.6, dot(n, uLight));
+    gl_FragColor = vec4(uAir, pow(k, 3.0) * 0.85 * lit * smoothstep(uSink0, uSink1, vW.y) * uFade);
   }
 `;
 
@@ -86,40 +116,55 @@ export function createGlobe() {
     uSink1: { value: 5.5 },
   };
 
-  // The body: a dark sphere with a lit rim, so the dots read against the bright sky.
+  // The planet and its halo of air.
+  const light = new THREE.Vector3(1, 0.3, 0);
+  const air = new THREE.Color('#5fa8ff');
+  const loader = new THREE.TextureLoader();
+  let loaded = 0;
+  const map = (file) =>
+    loader.load(file, (t) => {
+      t.colorSpace = THREE.NoColorSpace;
+      t.wrapS = THREE.RepeatWrapping;
+      t.anisotropy = 8;
+      if (++loaded === 3) body.material.uniforms.uReady.value = 1;
+    });
   const body = new THREE.Mesh(
-    new THREE.SphereGeometry(RADIUS * 0.994, 96, 64),
+    new THREE.SphereGeometry(RADIUS, 128, 80),
     new THREE.ShaderMaterial({
       vertexShader: BODY_VERT,
       fragmentShader: BODY_FRAG,
       transparent: true,
-      depthWrite: false,
       uniforms: {
         ...shared,
-        uBody: { value: new THREE.Color('#3a2470') },
-        uRim: { value: new THREE.Color('#ffd9a0') },
-        uSunDir: { value: new THREE.Vector3(1, 0.2, 0) },
+        uDay: { value: map('/live/earth/day.webp') },
+        uNightTex: { value: map('/live/earth/night.webp') },
+        uMasks: { value: map('/live/earth/clouds-water.webp') },
+        uLight: { value: light },
+        uAir: { value: air },
+        uWarm: { value: new THREE.Color('#ffd9a8') },
+        uTime: { value: 0 },
+        uReady: { value: 0 },
       },
     })
   );
   body.renderOrder = 1;
-  group.add(body);
+  spin.add(body);
+  const halo = new THREE.Mesh(
+    new THREE.SphereGeometry(RADIUS * 1.16, 96, 64),
+    new THREE.ShaderMaterial({
+      vertexShader: BODY_VERT,
+      fragmentShader: HALO_FRAG,
+      transparent: true,
+      depthWrite: false,
+      side: THREE.BackSide,
+      blending: THREE.AdditiveBlending,
+      uniforms: { ...shared, uLight: { value: light }, uAir: { value: air } },
+    })
+  );
+  halo.renderOrder = 0;
+  group.add(halo);
 
-  // Land
-  const raw = atob(LAND);
-  const bytes = new Uint8Array(raw.length);
-  for (let i = 0; i < raw.length; i++) bytes[i] = raw.charCodeAt(i);
-  const ll = new Int16Array(bytes.buffer);
-  const count = ll.length / 2;
-  const pos = new Float32Array(count * 3);
-  const size = new Float32Array(count);
-  const tNone = new Float32Array(count).fill(-1);
   const v = new THREE.Vector3();
-  for (let i = 0; i < count; i++) {
-    onSphere(ll[i * 2] / 100, ll[i * 2 + 1] / 100, RADIUS, v);
-    pos.set([v.x, v.y, v.z], i * 3);
-    size[i] = 0.2;
-  }
   const dotUniforms = (color, hot, base) => ({
     ...shared,
     uScale: { value: 800 },
@@ -145,9 +190,6 @@ export function createGlobe() {
     p.frustumCulled = false;
     return p;
   };
-  const land = points(pos, size, tNone, dotUniforms('#fff3dc', '#fff3dc', 0.92), THREE.NormalBlending);
-  land.renderOrder = 2;
-  spin.add(land);
 
   // The route: a great-circle arc lifted off the surface, plus a marker at each end.
   const a = onSphere(FROM[0], FROM[1], 1).clone();
@@ -162,7 +204,7 @@ export function createGlobe() {
     const k0 = Math.sin((1 - t) * omega) / Math.sin(omega);
     const k1 = Math.sin(t * omega) / Math.sin(omega);
     v.copy(a).multiplyScalar(k0).addScaledVector(b, k1).normalize();
-    v.multiplyScalar(RADIUS * (1.012 + 0.16 * Math.sin(Math.PI * t)));
+    v.multiplyScalar(RADIUS * (1.012 + 0.13 * Math.sin(Math.PI * t)));
     rp.set([v.x, v.y, v.z], i * 3);
     rs[i] = 0.26;
     rt[i] = t;
@@ -181,6 +223,7 @@ export function createGlobe() {
   const toCam = new THREE.Vector3();
   const axis = new THREE.Vector3();
   const up = new THREE.Vector3(0, 1, 0);
+  const right = new THREE.Vector3();
 
   return {
     group,
@@ -205,11 +248,13 @@ export function createGlobe() {
       spin.rotation.y = yaw - midLon + (reduced ? 0 : Math.sin(time * 0.12) * 0.16) - leave * 0.5;
 
       const scale = pixelHeight / (2 * Math.tan((camera.fov * Math.PI) / 360));
-      land.material.uniforms.uScale.value = scale;
       route.material.uniforms.uScale.value = scale;
       // The light runs the route, rests, and runs again.
       route.material.uniforms.uHead.value = reduced ? 1 : Math.min(((time * 0.22) % 1.45) / 1.0, 1.25);
-      body.material.uniforms.uSunDir.value.copy(sunDir);
+      // Lit from over the viewer's right shoulder, so most of the face is in daylight with night at one edge.
+      right.crossVectors(toCam, up).normalize();
+      light.copy(toCam).multiplyScalar(0.55).addScaledVector(right, -0.75).addScaledVector(up, 0.35).normalize();
+      body.material.uniforms.uTime.value = time;
     },
   };
 }
