@@ -43,7 +43,7 @@ All of these are in `index.html`.
 
 | What | Where |
 | --- | --- |
-| Contact email (currently `hello@example.com`) | section `#contact` |
+| Contact email (currently `roledone@sparebay.co.uk`, temporary) | section `#contact` |
 | "A UK company since 2012", "14 years", "based in London" | section `#company` |
 | "Registered in England and Wales" | footer |
 | What the study service covers | article `#study` |
