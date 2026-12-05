@@ -422,7 +422,7 @@ function start() {
       d.light.material.opacity = arrive * (0.42 + 0.12 * Math.sin(time * 1.3 + d.phase));
     }
 
-    if (globe) globe.update(p, time, camera, sunDir, renderer.domElement.height, reduced);
+    if (globe) globe.update(p, time, camera, sunDir, renderer.domElement.height, reduced, dt);
 
     // Skip drawing once the flight has scrolled out of view behind the sections below.
     if (flight.getBoundingClientRect().bottom > 0) {

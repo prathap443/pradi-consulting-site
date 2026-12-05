@@ -225,15 +225,57 @@ export function createGlobe() {
   const up = new THREE.Vector3(0, 1, 0);
   const right = new THREE.Vector3();
 
+  // Turning it by hand: move the mouse across the Earth and the surface follows, then coasts and drifts back.
+  const hand = { yaw: 0, pitch: 0, vYaw: 0, vPitch: 0, x: 0, y: 0, cx: 0, cy: 0, r: 0, over: false, idle: 10, shown: false };
+  const centre = new THREE.Vector3();
+  window.addEventListener('pointermove', (e) => {
+    if (e.pointerType !== 'mouse') return; // a finger on a phone is scrolling, not turning
+    const dx = e.clientX - hand.x;
+    const dy = e.clientY - hand.y;
+    hand.x = e.clientX;
+    hand.y = e.clientY;
+    const wasOver = hand.over;
+    hand.over = hand.shown && hand.r > 0 && Math.hypot(e.clientX - hand.cx, e.clientY - hand.cy) < hand.r * 1.04;
+    if (hand.over !== wasOver) document.documentElement.classList.toggle('on-globe', hand.over);
+    if (hand.over && wasOver) {
+      hand.vYaw = dx / hand.r;
+      hand.vPitch = dy / hand.r;
+      hand.yaw += hand.vYaw;
+      hand.pitch = THREE.MathUtils.clamp(hand.pitch + hand.vPitch, -0.75, 0.6);
+      hand.idle = 0;
+    }
+  });
+
   return {
     group,
     // p: scroll progress. The globe is only part of the opening.
-    update(p, time, camera, sunDir, pixelHeight, reduced) {
+    update(p, time, camera, sunDir, pixelHeight, reduced, dt = 0.016) {
       const wide = THREE.MathUtils.smoothstep(camera.aspect, 0.7, 1.5); // sits nearer the middle on narrow screens
       const leave = THREE.MathUtils.smoothstep(p, 0.03, 0.13);
       const fade = 1 - THREE.MathUtils.smoothstep(p, 0.06, 0.125);
       group.visible = fade > 0.001;
+      hand.shown = fade > 0.5;
+      if (!hand.shown && hand.over) {
+        hand.over = false;
+        document.documentElement.classList.remove('on-globe');
+      }
       if (!group.visible) return;
+
+      // Coast after the mouse lets go, then ease back to face the route.
+      hand.idle += dt;
+      if (hand.idle > 0.05) {
+        hand.yaw += hand.vYaw;
+        hand.pitch = THREE.MathUtils.clamp(hand.pitch + hand.vPitch, -0.75, 0.6);
+        const drag = Math.pow(0.04, dt);
+        hand.vYaw *= drag;
+        hand.vPitch *= drag;
+      }
+      if (hand.idle > 2.5 && !hand.over) {
+        hand.yaw = Math.atan2(Math.sin(hand.yaw), Math.cos(hand.yaw)); // the short way round
+        const back = 1 - Math.pow(0.35, dt);
+        hand.yaw -= hand.yaw * back;
+        hand.pitch -= hand.pitch * back;
+      }
       group.position.set(64, 6.6 - leave * 14, THREE.MathUtils.lerp(-43, -47, wide) - leave * 4);
       group.scale.setScalar(THREE.MathUtils.lerp(0.6, 1, wide));
       shared.uFade.value = fade;
@@ -244,10 +286,16 @@ export function createGlobe() {
       toCam.y = 0;
       toCam.normalize();
       axis.crossVectors(up, toCam).normalize();
-      group.quaternion.setFromAxisAngle(axis, 0.62);
-      spin.rotation.y = yaw - midLon + (reduced ? 0 : Math.sin(time * 0.12) * 0.16) - leave * 0.5;
+      group.quaternion.setFromAxisAngle(axis, 0.62 + hand.pitch);
+      spin.rotation.y = yaw - midLon + (reduced ? 0 : Math.sin(time * 0.12) * 0.16) - leave * 0.5 + hand.yaw;
 
       const scale = pixelHeight / (2 * Math.tan((camera.fov * Math.PI) / 360));
+      // Where the Earth is on screen, for the mouse test above.
+      const dist = camera.position.distanceTo(group.position);
+      centre.copy(group.position).project(camera);
+      hand.cx = (centre.x * 0.5 + 0.5) * window.innerWidth;
+      hand.cy = (-centre.y * 0.5 + 0.5) * window.innerHeight;
+      hand.r = (RADIUS * group.scale.x * (window.innerHeight / (2 * Math.tan((camera.fov * Math.PI) / 360)))) / dist;
       route.material.uniforms.uScale.value = scale;
       // The light runs the route, rests, and runs again.
       route.material.uniforms.uHead.value = reduced ? 1 : Math.min(((time * 0.22) % 1.45) / 1.0, 1.25);

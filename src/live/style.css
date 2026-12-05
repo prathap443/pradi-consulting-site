@@ -104,6 +104,8 @@ h1 {
 .products a:hover { text-decoration-color: var(--gold); }
 .products span { opacity: 0.88; font-size: 0.96em; }
 
+html.on-globe, html.on-globe body { cursor: grab; }
+
 /* ---------- Universities guide ---------- */
 .h1-guide { font-size: clamp(3.2rem, 1.8rem + 6.4vw, 7.4rem); line-height: 0.92; }
 .independent { margin-top: 1.4rem; padding-top: 0.9rem; border-top: 1px solid var(--rule); max-width: 27rem; font-size: 0.94em; }
