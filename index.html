@@ -10,9 +10,17 @@
     />
     <meta name="theme-color" content="#070c34" />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <script>
+      // One file, two views: the address ending #universities shows the universities guide.
+      if (location.hash === '#universities') {
+        document.documentElement.dataset.view = 'unis';
+        document.title = 'UK universities guide: fees, English scores and start dates | Pradi Consulting';
+      }
+    </script>
   </head>
   <body>
-    <a class="skip" href="#company">Skip the flight</a>
+    <a class="skip only-home" href="#company" data-scroll="company">Skip the flight</a>
+    <a class="skip only-unis" href="#guide-notes" data-scroll="guide-notes">Skip the flight</a>
 
     <!-- The live scene: clouds, sky, paper aeroplane, landmarks and lanterns, drawn by src/live/main.js -->
     <canvas id="gl" aria-hidden="true"></canvas>
@@ -25,11 +33,19 @@
         </svg>
         <span>Pradi Consulting</span>
       </a>
-      <nav aria-label="Main">
+      <nav class="only-unis" aria-label="Universities">
+        <a href="#universities" data-p="0.2">Greenwich</a>
+        <a href="#universities" data-p="0.44">East London</a>
+        <a href="#universities" data-p="0.68">Coventry</a>
+        <a href="#universities" data-p="0.985">Hertfordshire</a>
+        <a class="nav-cta" href="/">Home</a>
+      </nav>
+      <nav class="only-home" aria-label="Main">
         <a href="#study" data-p="0.37">Study in the UK</a>
+        <a href="#universities">Universities</a>
         <a href="#cloud" data-p="0.64">Cloud services</a>
         <a href="#products" data-p="0.97">Software</a>
-        <a class="nav-cta" href="#contact">Get in touch</a>
+        <a class="nav-cta" href="#contact" data-scroll="contact">Get in touch</a>
       </nav>
     </header>
 
@@ -38,7 +54,7 @@
         The flight. The page stays pinned while you scroll from first light to dusk.
         data-from / data-to on each block say when its words are on screen (0 = start, 1 = end).
       -->
-      <section id="flight" aria-label="Pradi Consulting, told as one flight">
+      <section id="flight" class="only-home" aria-label="Pradi Consulting, told as one flight">
         <div class="stage">
           <article class="chapter chapter-hero" data-from="-1" data-to="0.07">
             <h1>Go further.</h1>
@@ -61,7 +77,10 @@
               <li>Interview practice, so you can explain your choices with confidence</li>
               <li>Help getting ready to travel and settle in</li>
             </ul>
-            <p class="actions"><a class="button" href="#contact">Ask about studying in the UK</a></p>
+            <p class="actions">
+              <a class="button" href="#contact" data-scroll="contact">Ask about studying in the UK</a>
+              <a class="text-link" href="#universities">See four universities</a>
+            </p>
           </article>
 
           <article class="chapter" id="cloud" data-from="0.56" data-to="0.72">
@@ -75,7 +94,7 @@
               <li>Data platforms, reporting and analytics on Microsoft Azure</li>
               <li>Rescue for systems that are slow, fragile or failing overnight</li>
             </ul>
-            <p class="actions"><a class="button" href="#contact">Talk to us about a project</a></p>
+            <p class="actions"><a class="button" href="#contact" data-scroll="contact">Talk to us about a project</a></p>
           </article>
 
           <article class="chapter" id="products" data-from="0.88" data-to="2">
@@ -103,8 +122,105 @@
         </div>
       </section>
 
+
+      <!--
+        The universities guide. Shown instead of the flight above when the address ends #universities.
+        Facts come from each university's own website; update the "Checked on" date when you re-check them.
+      -->
+      <section id="unis" class="only-unis" aria-label="A guide to four UK universities">
+        <div class="stage">
+          <article class="chapter chapter-hero" data-from="-1" data-to="0.06">
+            <h1 class="h1-guide">Where you could study.</h1>
+            <p class="lede">
+              Four UK universities with large international communities, and what each one
+              publishes about master's fees, English scores and start dates.
+            </p>
+            <p class="independent">
+              An independent guide. Pradi Consulting does not represent these universities.
+            </p>
+            <p class="hint">Scroll to fly past each one.</p>
+          </article>
+
+          <article class="chapter uni" id="greenwich" data-from="0.12" data-to="0.24">
+            <h2>University of Greenwich</h2>
+            <p class="lede">South-east London. The main campus is beside the Thames, inside the Maritime Greenwich World Heritage Site.</p>
+            <dl>
+              <div><dt>Master's fees</dt><dd>About £18,700 to £19,750 for the year, on the courses we checked</dd></div>
+              <div><dt>English</dt><dd>IELTS 6.5 overall, with at least 5.5 in each skill</dd></div>
+              <div><dt>Degree from India</dt><dd>A bachelor's degree with at least 55% in the final year</dd></div>
+              <div><dt>Start months</dt><dd>September on every course. January and April on some</dd></div>
+            </dl>
+            <p class="source">
+              Checked on 5 December 2026 at
+              <a href="https://www.gre.ac.uk/postgraduate-courses" rel="noopener">gre.ac.uk</a>
+            </p>
+          </article>
+
+          <article class="chapter uni" id="east-london" data-from="0.36" data-to="0.48">
+            <h2>University of East London</h2>
+            <p class="lede">East London, with campuses on the waterfront at Docklands and in Stratford.</p>
+            <dl>
+              <div><dt>Master's fees</dt><dd>About £17,700 to £19,500 for the year, on the courses we checked</dd></div>
+              <div><dt>English</dt><dd>IELTS 6.0 or 6.5 overall, depending on the course</dd></div>
+              <div><dt>Degree from India</dt><dd>A second-division bachelor's degree, usually 50 to 55%</dd></div>
+              <div><dt>Start months</dt><dd>September, January and May, depending on the course</dd></div>
+            </dl>
+            <p class="source">
+              Checked on 5 December 2026 at
+              <a href="https://www.uel.ac.uk/study/postgraduate" rel="noopener">uel.ac.uk</a>
+            </p>
+          </article>
+
+          <article class="chapter uni" id="coventry" data-from="0.6" data-to="0.72">
+            <h2>Coventry University</h2>
+            <p class="lede">A city-centre campus in Coventry, in the West Midlands.</p>
+            <dl>
+              <div><dt>Master's fees</dt><dd>£19,500 for the year on several MSc and MA courses. £21,300 for the MBA</dd></div>
+              <div><dt>English</dt><dd>IELTS 6.5 overall, with at least 5.5 in each part</dd></div>
+              <div><dt>Degree from India</dt><dd>60% in a three-year degree, or 55% in a four-year degree</dd></div>
+              <div><dt>Start months</dt><dd>Up to six a year: September, November, January, March, May and July</dd></div>
+            </dl>
+            <p class="source">
+              Checked on 5 December 2026 at
+              <a href="https://www.coventry.ac.uk/study-at-coventry/postgraduate-study/az-course-list/" rel="noopener">coventry.ac.uk</a>
+            </p>
+          </article>
+
+          <article class="chapter uni" id="hertfordshire" data-from="0.9" data-to="2">
+            <h2>University of Hertfordshire</h2>
+            <p class="lede">A campus university in Hatfield, just north of London.</p>
+            <dl>
+              <div><dt>Master's fees</dt><dd>£20,950 to £21,450 a year on the courses we checked, both of which include a placement</dd></div>
+              <div><dt>English</dt><dd>IELTS 6.5 overall, with no band under 5.5, on most courses</dd></div>
+              <div><dt>Degree</dt><dd>A 2:2 honours degree or its equivalent is typical</dd></div>
+              <div><dt>Start months</dt><dd>September. January on many courses</dd></div>
+            </dl>
+            <p class="source">
+              Checked on 5 December 2026 at
+              <a href="https://www.herts.ac.uk/courses/postgraduate-masters-study" rel="noopener">herts.ac.uk</a>
+            </p>
+          </article>
+        </div>
+      </section>
+
       <section class="ground" id="company">
-        <div class="ground-in">
+        <div class="ground-in only-unis" id="guide-notes">
+          <h2>How to read this guide</h2>
+          <p class="lede">
+            Every figure comes from the university's own website and was checked on
+            5 December 2026. Universities change fees and requirements each year, so confirm
+            on the course page before you apply.
+          </p>
+          <ul class="notes">
+            <li>Fees are tuition for international students on taught master's courses. They vary by course, and living costs are extra.</li>
+            <li>English scores are the usual minimum. Some courses ask for more, and some accept other tests or school English results.</li>
+            <li>Pradi Consulting is independent. We are not an official representative of these universities, and being listed here is not an endorsement by them.</li>
+            <li>The buildings in the sky are illustrations, not photographs of the campuses.</li>
+          </ul>
+          <p class="actions"><a class="button" href="/">Back to Pradi Consulting</a></p>
+        </div>
+
+        <div class="ground-in only-home">
           <h2>A UK company since 2012</h2>
           <p class="lede">
             Pradi Consulting Limited is based in London. We are small on purpose: the person

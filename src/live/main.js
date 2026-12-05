@@ -6,8 +6,29 @@ import '@fontsource-variable/instrument-sans';
 import './style.css';
 import { createClouds } from './clouds.js';
 
+// Two views share this file: the home flight, and the universities guide (address ends #universities).
+// index.html sets data-view on <html> before anything draws.
+const VIEW = document.documentElement.dataset.view === 'unis' ? 'unis' : 'home';
 const canvas = document.getElementById('gl');
-const flight = document.getElementById('flight');
+const flight = document.getElementById(VIEW === 'unis' ? 'unis' : 'flight');
+
+// Moving between the two views is a fresh load, so each starts cleanly at the top.
+window.addEventListener('hashchange', () => {
+  const wantsUnis = location.hash === '#universities';
+  if (wantsUnis !== (VIEW === 'unis')) {
+    window.scrollTo(0, 0);
+    location.reload();
+  }
+});
+// In-page links that should scroll without touching the address (which would switch views).
+for (const link of document.querySelectorAll('[data-scroll]')) {
+  link.addEventListener('click', (e) => {
+    const target = document.getElementById(link.dataset.scroll);
+    if (!target) return;
+    e.preventDefault();
+    target.scrollIntoView({ behavior: 'smooth' });
+  });
+}
 const scrim = document.getElementById('scrim');
 const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 const small = window.matchMedia('(max-width: 820px)').matches;
@@ -77,11 +98,20 @@ function start() {
 
   // ---------- Landmarks: high-resolution cut-outs standing in the clouds ----------
   // near: the scroll position where the plane draws level. ahead: how far in front it sits at that moment.
-  const TRAVEL = 115; // world units flown over the whole scroll
-  const LANDMARKS = [
-    { file: '/live/uni.webp', slot: 'M0', near: 0.4, ahead: 17, side: -4.6, base: -1.5, width: 11, height: 7.3 },
-    { file: '/live/city.webp', slot: 'M1', near: 0.66, ahead: 18, side: -5.2, base: -0.3, width: 11.25, height: 7.5 },
-  ];
+  const TRAVEL = VIEW === 'unis' ? 150 : 115; // world units flown over the whole scroll
+  const LANDMARKS =
+    VIEW === 'unis'
+      ? [
+          { file: '/live/unis/greenwich.webp', near: 0.2, ahead: 14.5, side: -4.6, base: -1.5, width: 11, height: 7.3 },
+          { file: '/live/unis/east-london.webp', near: 0.44, ahead: 14.5, side: -4.6, base: -1.5, width: 11, height: 7.3 },
+          { file: '/live/unis/coventry.webp', near: 0.68, ahead: 14.5, side: -4.6, base: -1.5, width: 11, height: 7.3 },
+          { file: '/live/unis/hertfordshire.webp', near: 0.985, ahead: 14.5, side: -4.6, base: -1.5, width: 11, height: 7.3 },
+        ]
+      : [
+          { file: '/live/uni.webp', near: 0.4, ahead: 17, side: -4.6, base: -1.5, width: 11, height: 7.3 },
+          { file: '/live/city.webp', near: 0.66, ahead: 18, side: -5.2, base: -0.3, width: 11.25, height: 7.5 },
+        ];
+  const SLOTS = ['M0', 'M1']; // the shader draws two landmarks at a time: the two nearest ahead
   const loader = new THREE.TextureLoader();
   for (const L of LANDMARKS) {
     L.loaded = false;
@@ -92,8 +122,7 @@ function start() {
         tex.generateMipmaps = true;
         tex.minFilter = THREE.LinearMipmapLinearFilter;
         tex.anisotropy = renderer.capabilities.getMaxAnisotropy();
-        U['u' + L.slot + 'Tex'].value = tex;
-        U['u' + L.slot + 'Size'].value.set(L.width, L.height);
+        L.tex = tex;
         L.loaded = true;
       },
       undefined,
@@ -178,7 +207,10 @@ function start() {
     { sunEl: -1.2, zen: c('#070c34'), hor: c('#f0864a'), sun: c('#ff8f5a'), amb: c('#252c74'), night: 1, exp: 1.05 },
   ];
   // Where in that day each part of the scroll sits (0 = first light, 1 = dusk).
-  const DAY = [[0, 0], [0.06, 0], [0.34, 0.36], [0.56, 0.62], [0.78, 0.68], [0.96, 1], [1, 1]];
+  const DAY =
+    VIEW === 'unis'
+      ? [[0, 0.3], [0.3, 0.42], [0.7, 0.62], [1, 0.74]]
+      : [[0, 0], [0.06, 0], [0.34, 0.36], [0.56, 0.62], [0.78, 0.68], [0.96, 1], [1, 1]];
   function lerpKey(t, field, out) {
     const x = Math.min(0.9999, Math.max(0, t)) * (KEYS.length - 1);
     const i = Math.floor(x);
@@ -190,9 +222,18 @@ function start() {
   }
 
   // Keyframed values along the scroll: [position, value] pairs, eased between.
-  const CAM_ANGLE = [[0, 2.5], [0.1, 2.5], [0.19, 1.7], [0.29, 2.62], [0.46, 2.5], [0.54, 2.75], [0.72, 2.55], [0.86, 2.75], [1, 2.9]];
-  const CAM_RADIUS = [[0, 4.6], [0.19, 4.2], [0.32, 5.4], [0.46, 5.0], [0.58, 5.6], [0.72, 5.2], [0.88, 6.2], [1, 6.6]];
-  const CAM_HEIGHT = [[0, 0.4], [0.19, 0.25], [0.32, 0.7], [0.46, 0.5], [0.58, 0.8], [0.72, 0.6], [0.88, 0.5], [1, 0.35]];
+  const CAM_ANGLE =
+    VIEW === 'unis'
+      ? [[0, 2.55], [0.2, 2.5], [0.32, 2.72], [0.44, 2.5], [0.56, 2.72], [0.68, 2.5], [0.84, 2.72], [0.98, 2.5], [1, 2.5]]
+      : [[0, 2.5], [0.1, 2.5], [0.19, 1.7], [0.29, 2.62], [0.46, 2.5], [0.54, 2.75], [0.72, 2.55], [0.86, 2.75], [1, 2.9]];
+  const CAM_RADIUS =
+    VIEW === 'unis'
+      ? [[0, 5.2], [1, 5.2]]
+      : [[0, 4.6], [0.19, 4.2], [0.32, 5.4], [0.46, 5.0], [0.58, 5.6], [0.72, 5.2], [0.88, 6.2], [1, 6.6]];
+  const CAM_HEIGHT =
+    VIEW === 'unis'
+      ? [[0, 0.6], [1, 0.6]]
+      : [[0, 0.4], [0.19, 0.25], [0.32, 0.7], [0.46, 0.5], [0.58, 0.8], [0.72, 0.6], [0.88, 0.5], [1, 0.35]];
   function track(x, keys) {
     if (x <= keys[0][0]) return keys[0][1];
     for (let i = 0; i < keys.length - 1; i++) {
@@ -264,7 +305,7 @@ function start() {
     });
   }
 
-  const chapters = [...document.querySelectorAll('[data-from]')].map((el) => ({
+  const chapters = [...flight.querySelectorAll('[data-from]')].map((el) => ({
     el,
     from: Number(el.dataset.from),
     to: Number(el.dataset.to),
@@ -325,7 +366,7 @@ function start() {
     U.uDrift.value.set(-drift, 0, drift * 0.12);
 
     // Plane: cruising, climbing a little towards the lanterns at the end.
-    const climb = smooth(0.8, 1.0, p);
+    const climb = VIEW === 'home' ? smooth(0.8, 1.0, p) : 0;
     planePos.set(0, 2.15 + climb * 0.5 + Math.sin(time * 0.9) * 0.05, 0);
     heading.position.copy(planePos);
     tilt.rotation.z = Math.sin(time * 0.7) * 0.06 - px * 0.38; // roll
@@ -336,24 +377,32 @@ function start() {
     const angle = track(p, CAM_ANGLE) + px * 0.1; // radians around the plane; pi is directly behind
     const radius = track(p, CAM_RADIUS);
     const height = track(p, CAM_HEIGHT) - py * 0.25;
-    const swing = smooth(0.1, 0.25, p);
+    const swing = VIEW === 'home' ? smooth(0.1, 0.25, p) : 1;
     camera.position.set(planePos.x + Math.cos(angle) * radius, planePos.y + height, planePos.z + Math.sin(angle) * radius);
     look.copy(planePos).add(tmpV.set(0.6 + climb * 1.2, mix(0.55, 0.25, swing) + climb * 0.5, 0));
     camera.lookAt(look);
     camera.updateMatrixWorld();
 
     // Landmarks slide towards the plane as it flies, and always face the camera.
-    for (const L of LANDMARKS) {
-      const x = L.ahead + (L.near - p) * TRAVEL;
-      const pos = U['u' + L.slot + 'Pos'].value.set(x, L.base, L.side);
-      const n = U['u' + L.slot + 'Norm'].value.set(camera.position.x - pos.x, 0, camera.position.z - pos.z);
+    for (const L of LANDMARKS) L.x = L.ahead + (L.near - p) * TRAVEL;
+    // The two nearest that have not yet passed behind the camera get the two drawing slots.
+    const showing = LANDMARKS.filter((L) => L.loaded && L.x > -9).sort((a, b) => a.x - b.x).slice(0, SLOTS.length);
+    SLOTS.forEach((slot, i) => {
+      const L = showing[i];
+      if (!L) {
+        U['u' + slot + 'On'].value = 0;
+        return;
+      }
+      U['u' + slot + 'Tex'].value = L.tex;
+      U['u' + slot + 'Size'].value.set(L.width, L.height);
+      const pos = U['u' + slot + 'Pos'].value.set(L.x, L.base, L.side);
+      const n = U['u' + slot + 'Norm'].value.set(camera.position.x - pos.x, 0, camera.position.z - pos.z);
       if (n.lengthSq() > 1e-6) n.normalize();
-      // Hidden until loaded, and once it has passed behind the camera.
-      U['u' + L.slot + 'On'].value = L.loaded ? smooth(-9, -4, x) : 0;
-    }
+      U['u' + slot + 'On'].value = smooth(-9, -4, L.x); // fades as it slips behind the camera
+    });
 
     // Lanterns drift in for the last stretch and gather round the plane.
-    const arrive = smooth(0.8, 0.95, p);
+    const arrive = VIEW === 'home' ? smooth(0.8, 0.95, p) : 0;
     lanterns.visible = arrive > 0.001;
     lanterns.position.set(planePos.x + (1 - arrive) * 26, planePos.y, planePos.z);
     for (const g of lanterns.children) {

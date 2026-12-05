@@ -73,6 +73,15 @@ Use a PNG or WebP with a transparent background, roughly 2000 pixels wide, with 
 subject filling the frame. Save it over `public/live/uni.webp` or `public/live/city.webp`
 and adjust `width` and `height` in `LANDMARKS` to match its proportions.
 
+## Universities guide
+
+The address ending `#universities` shows a second view drawn by the same scene: four universities, each with fees, English scores and start months taken from the university's own website.
+
+- The words are in `index.html`, in the section with `id="unis"`. Each university has a "Checked on" date. Re-check the figures on the linked official page and update the date when you do.
+- The pictures are illustrations, not photographs. They live in `public/live/unis/`.
+- To add or move a university, edit the `LANDMARKS` list for the `unis` view in `src/live/main.js` and the matching `data-from` / `data-to` in `index.html`.
+- The page says Pradi Consulting is independent of these universities. Keep that wording unless a signed agreement says otherwise.
+
 ## Left over from the earlier video version
 
 These are no longer loaded by the page and can be deleted once you are happy with
