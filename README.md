@@ -73,6 +73,10 @@ Use a PNG or WebP with a transparent background, roughly 2000 pixels wide, with 
 subject filling the frame. Save it over `public/live/uni.webp` or `public/live/city.webp`
 and adjust `width` and `height` in `LANDMARKS` to match its proportions.
 
+## The riverside town
+
+Between the opening and "Study in the UK" the plane passes a town on a floating island (`public/live/town.webp`). Its leaves sway and its water runs: the picture is still, and the movement is added by the `live` part of `paint()` in `src/live/clouds.js`. To give another landmark the same treatment, add `live: true` to its line in `LANDMARKS`.
+
 ## Universities guide
 
 The address ending `#universities` shows a second view drawn by the same scene: seven universities, each with fees, English scores and start months taken from the university's own website.

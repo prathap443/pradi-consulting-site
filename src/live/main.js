@@ -112,6 +112,8 @@ function start() {
           { file: '/live/unis/birmingham-city.webp', near: 0.978, ahead: 14.5, side: -4.6, base: -1.5, width: 11, height: 7.3 },
         ]
       : [
+          // A riverside town passed on the way, with moving leaves and water (live: true).
+          { file: '/live/town.webp', near: 0.19, ahead: 6, side: -13, base: -2.3, width: 18, height: 11.95, live: true, appear: [0.085, 0.125] },
           { file: '/live/uni.webp', near: 0.4, ahead: 17, side: -4.6, base: -1.5, width: 11, height: 7.3 },
           { file: '/live/city.webp', near: 0.66, ahead: 18, side: -5.2, base: -0.3, width: 11.25, height: 7.5 },
         ];
@@ -350,6 +352,7 @@ function start() {
     const az = -0.42; // the sun sits ahead and a little to the right of the flight path
     sunDir.set(Math.cos(el) * Math.cos(az), Math.sin(el), Math.cos(el) * Math.sin(az)).normalize();
     U.uSun.value.copy(sunDir);
+    U.uClock.value = reduced ? 0 : time;
     lerpKey(day, 'sun', U.uSunCol.value);
     lerpKey(day, 'zen', U.uZenith.value);
     lerpKey(day, 'hor', U.uHorizon.value);
@@ -402,11 +405,13 @@ function start() {
         return;
       }
       U['u' + slot + 'Tex'].value = L.tex;
+      U['u' + slot + 'Live'].value = L.live ? 1 : 0;
       U['u' + slot + 'Size'].value.set(L.width, L.height);
       const pos = U['u' + slot + 'Pos'].value.set(L.x, L.base, L.side);
       const n = U['u' + slot + 'Norm'].value.set(camera.position.x - pos.x, 0, camera.position.z - pos.z);
       if (n.lengthSq() > 1e-6) n.normalize();
-      U['u' + slot + 'On'].value = smooth(-9, -4, L.x); // fades as it slips behind the camera
+      // Fades as it slips behind the camera. One with `appear` also waits for the globe to clear the sky.
+      U['u' + slot + 'On'].value = smooth(-9, -4, L.x) * (L.appear ? smooth(L.appear[0], L.appear[1], p) : 1);
     });
 
     // Lanterns drift in for the last stretch and gather round the plane.

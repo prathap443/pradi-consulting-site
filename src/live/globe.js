@@ -251,8 +251,8 @@ export function createGlobe() {
     // p: scroll progress. The globe is only part of the opening.
     update(p, time, camera, sunDir, pixelHeight, reduced, dt = 0.016) {
       const wide = THREE.MathUtils.smoothstep(camera.aspect, 0.7, 1.5); // sits nearer the middle on narrow screens
-      const leave = THREE.MathUtils.smoothstep(p, 0.03, 0.13);
-      const fade = 1 - THREE.MathUtils.smoothstep(p, 0.06, 0.125);
+      const leave = THREE.MathUtils.smoothstep(p, 0.02, 0.1);
+      const fade = 1 - THREE.MathUtils.smoothstep(p, 0.045, 0.088);
       group.visible = fade > 0.001;
       hand.shown = fade > 0.5;
       if (!hand.shown && hand.over) {

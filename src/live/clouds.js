@@ -224,6 +224,9 @@ const finishFrag = /* glsl */ `
   uniform sampler2D uM1Tex;
   uniform vec2 uTexel;
   uniform float uExposure;
+  uniform float uClock;   // seconds, for the moving parts of a living painting
+  uniform float uM0Live;  // 1 = this painting has swaying trees and running water
+  uniform float uM1Live;
 
   // Five taps: softens the grain left by the low-resolution cloud pass.
   vec4 soft(sampler2D tex) {
@@ -236,9 +239,28 @@ const finishFrag = /* glsl */ `
   }
 
   // A painting's colour on this ray, hazed by distance. Returned premultiplied by its opacity.
-  vec4 paint(sampler2D tex, vec2 uv, float t, float on) {
+  vec4 paint(sampler2D tex, vec2 uv, float t, float on, float live) {
     if (t <= 0.0) return vec4(0.0);
     vec4 s = texture(tex, uv);
+    if (live > 0.5) {
+      // Leaves: wherever the paint is green, nudge it to and fro as if in a breeze.
+      float leaf = smoothstep(0.02, 0.12, s.g - max(s.r * 0.98, s.b * 1.2));
+      if (leaf > 0.0) {
+        vec2 sway = vec2(sin(uClock * 1.5 + uv.y * 46.0 + uv.x * 21.0), 0.5 * cos(uClock * 1.2 + uv.x * 38.0));
+        vec4 moved = texture(tex, uv + sway * 0.0017 * leaf);
+        s.rgb = mix(s.rgb, moved.rgb, leaf * moved.a);
+      }
+      float lum = dot(s.rgb, vec3(0.3, 0.55, 0.15));
+      float sat = max(s.r, max(s.g, s.b)) - min(s.r, min(s.g, s.b));
+      // Falling water: pale, colourless paint low on the island gets streaks that run downwards.
+      float fall = smoothstep(0.5, 0.72, lum) * (1.0 - smoothstep(0.1, 0.22, sat)) * (1.0 - smoothstep(0.42, 0.5, uv.y));
+      float streak = sin(uv.x * 560.0 + sin(uv.y * 31.0) * 1.6) * sin(uv.y * 64.0 + uClock * 7.5 + sin(uv.x * 150.0) * 3.0);
+      s.rgb *= 1.0 + 0.2 * streak * fall;
+      // Still water: blue-green paint glints as ripples cross it.
+      float pool = smoothstep(0.03, 0.12, min(s.b, s.g) - s.r) * smoothstep(0.32, 0.4, uv.y);
+      float ripple = sin(uv.x * 240.0 + uClock * 1.7 + sin(uv.y * 200.0 + uClock * 0.9) * 2.0) * sin(uv.y * 310.0 - uClock * 1.3);
+      s.rgb += vec3(0.16, 0.15, 0.1) * max(ripple, 0.0) * pool;
+    }
     vec3 rgb = pow(s.rgb, vec3(2.2));
     rgb = mix(rgb, uFog, 1.0 - exp(-0.00032 * t * t));
     float a = s.a * on;
@@ -255,8 +277,8 @@ const finishFrag = /* glsl */ `
     float t1 = matteHit(uM1Pos, uM1Norm, uM1Size, uM1On, uCamPos, rd, uv1);
     vec3 col = all;
     if (t0 > 0.0 || t1 > 0.0) {
-      vec4 p0 = paint(uM0Tex, uv0, t0, uM0On);
-      vec4 p1 = paint(uM1Tex, uv1, t1, uM1On);
+      vec4 p0 = paint(uM0Tex, uv0, t0, uM0On, uM0Live);
+      vec4 p1 = paint(uM1Tex, uv1, t1, uM1On, uM1Live);
       // Nearer painting over the farther one.
       bool zeroNear = t0 > 0.0 && (t1 <= 0.0 || t0 < t1);
       vec4 pn = zeroNear ? p0 : p1;
@@ -301,6 +323,9 @@ export function createClouds(renderer) {
     uM0Norm: { value: new THREE.Vector3(0, 0, 1) },
     uM0Size: { value: new THREE.Vector2(1, 1) },
     uM0On: { value: 0 },
+    uM0Live: { value: 0 },
+    uM1Live: { value: 0 },
+    uClock: { value: 0 },
     uM1Tex: { value: null },
     uM1Pos: { value: new THREE.Vector3() },
     uM1Norm: { value: new THREE.Vector3(0, 0, 1) },
