@@ -227,6 +227,54 @@ const finishFrag = /* glsl */ `
   uniform float uClock;   // seconds, for the moving parts of a living painting
   uniform float uM0Live;  // 1 = this painting has swaying trees and running water
   uniform float uM1Live;
+  // People walking on a painting: up to four paths each. Seg = start.xy, end.xy on the picture (0..1).
+  // Info = how far the path bows upward mid-way, a person's height, how much of them a wall hides, how many people.
+  uniform vec4 uM0Seg[4];
+  uniform vec4 uM0Info[4];
+  uniform vec4 uM1Seg[4];
+  uniform vec4 uM1Info[4];
+
+  float rnd(float n) { return fract(sin(n * 127.1) * 43758.5453); }
+
+  // Tiny figures strolling to and fro along each path. Returns their colour and how much they cover this pixel.
+  vec4 walkers(vec2 uv, vec4 seg[4], vec4 info[4], float aspect) {
+    vec4 acc = vec4(0.0);
+    for (int p = 0; p < 4; p++) {
+      float n = info[p].w;
+      if (n < 0.5) continue;
+      vec2 a = seg[p].xy;
+      vec2 b = seg[p].zw;
+      float len = length((b - a) * vec2(aspect, 1.0));
+      for (int i = 0; i < 6; i++) {
+        if (float(i) >= n) break;
+        float id = float(p) * 7.0 + float(i) + a.x * 31.0;
+        float r1 = rnd(id);
+        float r2 = rnd(id + 3.7);
+        float r3 = rnd(id + 9.1);
+        float h = info[p].y * (0.86 + 0.28 * r3);
+        float pace = h * (0.75 + 0.5 * r2) / (2.0 * len);            // about one body-height a second
+        float t = abs(fract(uClock * pace + r1) * 2.0 - 1.0);
+        vec2 c = mix(a, b, t) + vec2(0.0, info[p].x * 4.0 * t * (1.0 - t));
+        if (info[p].z > 0.0 && uv.y < c.y) continue;                   // legs hidden behind the bridge wall
+        vec2 q = uv - c;
+        q.x *= aspect;
+        q.y += info[p].z * h;
+        if (abs(q.x) > h * 0.4 || q.y < 0.0 || q.y > h * 1.15) continue;
+        q.y -= abs(sin(uClock * 6.5 + r1 * 20.0)) * 0.035 * h;         // the bob of a step
+        float stride = sin(uClock * 6.5 + r1 * 20.0) * 0.07 * h * (1.0 - smoothstep(0.0, 0.4 * h, q.y));
+        float body = 1.0 - smoothstep(0.75, 1.05, length(vec2((q.x - stride) / (0.15 * h), (q.y - 0.43 * h) / (0.43 * h))));
+        float head = 1.0 - smoothstep(0.7, 1.1, length(q - vec2(0.0, 0.93 * h)) / (0.115 * h));
+        vec3 cloth = r3 < 0.25 ? vec3(0.13, 0.19, 0.38) : r3 < 0.5 ? vec3(0.62, 0.17, 0.15) : r3 < 0.75 ? vec3(0.86, 0.8, 0.68) : vec3(0.1, 0.4, 0.42);
+        if (q.y < 0.42 * h) cloth = mix(cloth, vec3(0.12, 0.11, 0.14), 0.75); // trousers
+        vec3 rgb = mix(cloth, vec3(0.3, 0.2, 0.15), head);
+        rgb *= 0.82 + 0.36 * smoothstep(0.1, -0.1, q.x / h);            // lit from the left, like the town
+        float cover = max(body, head);
+        acc.rgb = mix(acc.rgb, rgb, cover);
+        acc.a = max(acc.a, cover);
+      }
+    }
+    return acc;
+  }
 
   // Five taps: softens the grain left by the low-resolution cloud pass.
   vec4 soft(sampler2D tex) {
@@ -239,7 +287,7 @@ const finishFrag = /* glsl */ `
   }
 
   // A painting's colour on this ray, hazed by distance. Returned premultiplied by its opacity.
-  vec4 paint(sampler2D tex, vec2 uv, float t, float on, float live) {
+  vec4 paint(sampler2D tex, vec2 uv, float t, float on, float live, vec4 seg[4], vec4 info[4], float aspect) {
     if (t <= 0.0) return vec4(0.0);
     vec4 s = texture(tex, uv);
     if (live > 0.5) {
@@ -261,6 +309,8 @@ const finishFrag = /* glsl */ `
       float ripple = sin(uv.x * 240.0 + uClock * 1.7 + sin(uv.y * 200.0 + uClock * 0.9) * 2.0) * sin(uv.y * 310.0 - uClock * 1.3);
       s.rgb += vec3(0.16, 0.15, 0.1) * max(ripple, 0.0) * pool;
     }
+    vec4 folk = walkers(uv, seg, info, aspect);
+    s.rgb = mix(s.rgb, folk.rgb, folk.a * step(0.5, s.a));
     vec3 rgb = pow(s.rgb, vec3(2.2));
     rgb = mix(rgb, uFog, 1.0 - exp(-0.00032 * t * t));
     float a = s.a * on;
@@ -277,8 +327,8 @@ const finishFrag = /* glsl */ `
     float t1 = matteHit(uM1Pos, uM1Norm, uM1Size, uM1On, uCamPos, rd, uv1);
     vec3 col = all;
     if (t0 > 0.0 || t1 > 0.0) {
-      vec4 p0 = paint(uM0Tex, uv0, t0, uM0On, uM0Live);
-      vec4 p1 = paint(uM1Tex, uv1, t1, uM1On, uM1Live);
+      vec4 p0 = paint(uM0Tex, uv0, t0, uM0On, uM0Live, uM0Seg, uM0Info, uM0Size.x / uM0Size.y);
+      vec4 p1 = paint(uM1Tex, uv1, t1, uM1On, uM1Live, uM1Seg, uM1Info, uM1Size.x / uM1Size.y);
       // Nearer painting over the farther one.
       bool zeroNear = t0 > 0.0 && (t1 <= 0.0 || t0 < t1);
       vec4 pn = zeroNear ? p0 : p1;
@@ -324,6 +374,10 @@ export function createClouds(renderer) {
     uM0Size: { value: new THREE.Vector2(1, 1) },
     uM0On: { value: 0 },
     uM0Live: { value: 0 },
+    uM0Seg: { value: [0, 1, 2, 3].map(() => new THREE.Vector4()) },
+    uM0Info: { value: [0, 1, 2, 3].map(() => new THREE.Vector4()) },
+    uM1Seg: { value: [0, 1, 2, 3].map(() => new THREE.Vector4()) },
+    uM1Info: { value: [0, 1, 2, 3].map(() => new THREE.Vector4()) },
     uM1Live: { value: 0 },
     uClock: { value: 0 },
     uM1Tex: { value: null },

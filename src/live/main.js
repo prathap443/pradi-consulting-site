@@ -113,8 +113,25 @@ function start() {
         ]
       : [
           // A riverside town passed on the way, with moving leaves and water (live: true).
-          { file: '/live/town.webp', near: 0.19, ahead: 6, side: -13, base: -2.3, width: 18, height: 11.95, live: true, appear: [0.085, 0.125] },
-          { file: '/live/uni.webp', near: 0.4, ahead: 17, side: -4.6, base: -1.5, width: 11, height: 7.3 },
+          {
+            file: '/live/town.webp', near: 0.19, ahead: 6, side: -13, base: -2.3, width: 18, height: 11.95, live: true, appear: [0.085, 0.125],
+            // People: [from x, y, to x, y, bow, height, hidden by wall, how many]. x and y run 0..1 from the picture's bottom-left.
+            walk: [
+              [0.345, 0.528, 0.59, 0.495, 0.022, 0.024, 0.3, 5], // near bridge
+              [0.47, 0.695, 0.59, 0.69, 0.012, 0.014, 0.3, 3], // far bridge
+              [0.268, 0.515, 0.392, 0.588, 0, 0.022, 0, 4], // quay in front of the houses
+              [0.635, 0.52, 0.92, 0.5, -0.05, 0.022, 0, 4], // garden path
+            ],
+          },
+          {
+            file: '/live/uni.webp', near: 0.4, ahead: 17, side: -4.6, base: -1.5, width: 11, height: 7.3,
+            walk: [
+              [0.31, 0.405, 0.49, 0.455, 0, 0.024, 0, 4], // lawn path, left
+              [0.52, 0.452, 0.7, 0.432, 0, 0.024, 0, 3], // lawn path, right
+              [0.36, 0.476, 0.59, 0.482, 0, 0.019, 0, 4], // along the cloister
+              [0.505, 0.458, 0.625, 0.492, 0, 0.021, 0, 3], // fountain to the great door
+            ],
+          },
           { file: '/live/city.webp', near: 0.66, ahead: 18, side: -5.2, base: -0.3, width: 11.25, height: 7.5 },
         ];
   const SLOTS = ['M0', 'M1']; // the shader draws two landmarks at a time: the two nearest ahead
@@ -406,6 +423,11 @@ function start() {
       }
       U['u' + slot + 'Tex'].value = L.tex;
       U['u' + slot + 'Live'].value = L.live ? 1 : 0;
+      for (let k = 0; k < 4; k++) {
+        const w = L.walk && L.walk[k];
+        U['u' + slot + 'Seg'].value[k].set(w ? w[0] : 0, w ? w[1] : 0, w ? w[2] : 0, w ? w[3] : 0);
+        U['u' + slot + 'Info'].value[k].set(w ? w[4] : 0, w ? w[5] : 0, w ? w[6] : 0, w ? w[7] : 0);
+      }
       U['u' + slot + 'Size'].value.set(L.width, L.height);
       const pos = U['u' + slot + 'Pos'].value.set(L.x, L.base, L.side);
       const n = U['u' + slot + 'Norm'].value.set(camera.position.x - pos.x, 0, camera.position.z - pos.z);
