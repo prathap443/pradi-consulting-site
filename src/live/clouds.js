@@ -225,7 +225,7 @@ const finishFrag = /* glsl */ `
   uniform vec2 uTexel;
   uniform float uExposure;
   uniform float uClock;   // seconds, for the moving parts of a living painting
-  uniform float uM0Live;  // 1 = this painting has swaying trees and running water
+  uniform float uM0Live;  // 1 = swaying trees and running water; 2 = lights riding up and down the towers
   uniform float uM1Live;
   // People walking on a painting: up to four paths each. Seg = start.xy, end.xy on the picture (0..1).
   // Info = how far the path bows upward mid-way, a person's height, how much of them a wall hides, how many people.
@@ -290,7 +290,17 @@ const finishFrag = /* glsl */ `
   vec4 paint(sampler2D tex, vec2 uv, float t, float on, float live, vec4 seg[4], vec4 info[4], float aspect) {
     if (t <= 0.0) return vec4(0.0);
     vec4 s = texture(tex, uv);
-    if (live > 0.5) {
+    if (live > 1.5) {
+      // Lifts: wherever the paint is lit gold, bright cars of light travel up some lanes and down others.
+      float gold = smoothstep(0.1, 0.28, s.r - s.b) * smoothstep(0.55, 0.82, s.r);
+      float lane = floor(uv.x * 64.0);
+      float way = mod(lane, 2.0) < 0.5 ? 1.0 : -1.0;
+      float w = fract(uv.y * 2.6 - way * uClock * (0.16 + 0.12 * rnd(lane)) + rnd(lane + 5.0));
+      float car = smoothstep(0.0, 0.05, w) * smoothstep(0.2, 0.05, w);
+      float w2 = fract(uv.y * 2.6 + way * uClock * 0.11 + rnd(lane + 11.0));
+      car += 0.6 * smoothstep(0.0, 0.04, w2) * smoothstep(0.14, 0.04, w2);
+      s.rgb = s.rgb * (1.0 - 0.18 * gold) + vec3(1.0, 0.86, 0.55) * car * gold * 0.75;
+    } else if (live > 0.5) {
       // Leaves: wherever the paint is green, nudge it to and fro as if in a breeze.
       float leaf = smoothstep(0.02, 0.12, s.g - max(s.r * 0.98, s.b * 1.2));
       if (leaf > 0.0) {

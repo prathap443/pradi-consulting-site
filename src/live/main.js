@@ -133,7 +133,8 @@ function start() {
               [0.505, 0.458, 0.625, 0.492, 0, 0.021, 0, 3], // fountain to the great door
             ],
           },
-          { file: '/live/city.webp', near: 0.66, ahead: 18, side: -5.2, base: -0.3, width: 11.25, height: 7.5 },
+          // live: 2 sends lights up and down the gold shafts of the towers.
+          { file: '/live/city.webp', near: 0.66, ahead: 18, side: -5.2, base: -0.3, width: 11.25, height: 7.5, live: 2 },
         ];
   const SLOTS = ['M0', 'M1']; // the shader draws two landmarks at a time: the two nearest ahead
   const loader = new THREE.TextureLoader();
@@ -379,7 +380,7 @@ function start() {
         return;
       }
       U['u' + slot + 'Tex'].value = L.tex;
-      U['u' + slot + 'Live'].value = L.live ? 1 : 0;
+      U['u' + slot + 'Live'].value = L.live === true ? 1 : L.live || 0;
       for (let k = 0; k < 4; k++) {
         const w = L.walk && L.walk[k];
         U['u' + slot + 'Seg'].value[k].set(w ? w[0] : 0, w ? w[1] : 0, w ? w[2] : 0, w ? w[3] : 0);
