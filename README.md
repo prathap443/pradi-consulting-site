@@ -73,6 +73,10 @@ Use a PNG or WebP with a transparent background, roughly 2000 pixels wide, with 
 subject filling the frame. Save it over `public/live/uni.webp` or `public/live/city.webp`
 and adjust `width` and `height` in `LANDMARKS` to match its proportions.
 
+## The software constellation
+
+At the end of the flight, each product is a cluster of lights round a central hub (`src/live/constellation.js`). The list of names and links is in `src/live/main.js` where `createConstellation` is called: add, remove or rename an entry there. The looping "AI agent at work" steps are plain HTML in the `agent` block of `index.html`.
+
 ## The riverside town
 
 Between the opening and "Study in the UK" the plane passes a town on a floating island (`public/live/town.webp`). Its leaves sway and its water runs: the picture is still, and the movement is added by the `live` part of `paint()` in `src/live/clouds.js`. To give another landmark the same treatment, add `live: true` to its line in `LANDMARKS`.

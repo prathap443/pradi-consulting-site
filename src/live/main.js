@@ -1,10 +1,11 @@
 // Pradi Consulting: the whole flight, drawn live.
-// One paper aeroplane, one morning-to-dusk sky, real-time clouds, two landmarks and four lanterns.
+// One paper aeroplane, one morning-to-dusk sky, real-time clouds, landmarks along the way and a software constellation at dusk.
 import * as THREE from '../vendor/three.module.min.js';
 import '@fontsource-variable/fraunces/full.css';
 import '@fontsource-variable/instrument-sans';
 import './style.css';
 import { createGlobe } from './globe.js';
+import { createConstellation } from './constellation.js';
 import { createClouds } from './clouds.js';
 
 // Two views share this file: the home flight, and the universities guide (address ends #universities).
@@ -153,69 +154,23 @@ function start() {
     );
   }
 
-  // ---------- Lanterns: one per product, waiting at the top of the sky ----------
-  function roundedSlab(w, h, d, r) {
-    const s = new THREE.Shape();
-    const x = -w / 2;
-    const y = -h / 2;
-    s.moveTo(x + r, y);
-    s.lineTo(x + w - r, y);
-    s.quadraticCurveTo(x + w, y, x + w, y + r);
-    s.lineTo(x + w, y + h - r);
-    s.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
-    s.lineTo(x + r, y + h);
-    s.quadraticCurveTo(x, y + h, x, y + h - r);
-    s.lineTo(x, y + r);
-    s.quadraticCurveTo(x, y, x + r, y);
-    const geo = new THREE.ExtrudeGeometry(s, {
-      depth: d,
-      bevelEnabled: true,
-      bevelThickness: 0.04,
-      bevelSize: 0.04,
-      bevelSegments: 4,
-      curveSegments: 10,
-    });
-    geo.translate(0, 0, -d / 2);
-    return geo;
-  }
-  function glowTexture() {
-    const c = document.createElement('canvas');
-    c.width = c.height = 128;
-    const g = c.getContext('2d');
-    const grad = g.createRadialGradient(64, 64, 0, 64, 64, 64);
-    grad.addColorStop(0, 'rgba(255,255,255,0.9)');
-    grad.addColorStop(0.25, 'rgba(255,255,255,0.35)');
-    grad.addColorStop(1, 'rgba(255,255,255,0)');
-    g.fillStyle = grad;
-    g.fillRect(0, 0, 128, 128);
-    return new THREE.CanvasTexture(c);
-  }
-  const slabGeo = roundedSlab(0.5, 0.92, 0.1, 0.14);
-  const halo = glowTexture();
-  const LANTERNS = [
-    { color: '#ffb84d', at: [3.0, 0.9, -2.4] }, // Roledone
-    { color: '#ff7f6a', at: [4.6, 1.6, -1.0] }, // NutriEat
-    { color: '#6ff29a', at: [4.2, 0.45, 0.7] }, // Nutri Gym
-    { color: '#b99cff', at: [2.7, 1.3, 1.9] }, // Wellbeing
-  ];
-  const lanterns = new THREE.Group();
-  for (const [i, L] of LANTERNS.entries()) {
-    const col = new THREE.Color(L.color);
-    const body = new THREE.Mesh(
-      slabGeo,
-      new THREE.MeshBasicMaterial({ color: col.clone().lerp(new THREE.Color('#ffffff'), 0.18), transparent: true })
-    );
-    const light = new THREE.Sprite(
-      new THREE.SpriteMaterial({ map: halo, color: col, blending: THREE.AdditiveBlending, depthWrite: false, transparent: true })
-    );
-    light.scale.setScalar(2.1);
-    const g = new THREE.Group();
-    g.add(light, body);
-    g.position.set(...L.at);
-    g.userData = { base: L.at, phase: i * 1.7, body, light };
-    lanterns.add(g);
-  }
-  scene.add(lanterns);
+  // ---------- The software constellation at the end of the flight (home view only) ----------
+  // The first entry is the hub; the rest ring round it. A name with an href becomes a link.
+  const constellation =
+    VIEW === 'home'
+      ? createConstellation(
+          [
+            { name: 'Pradi Consulting' },
+            { name: 'Roledone', href: 'https://roledone.com' },
+            { name: 'NutriEat', href: 'https://nutrieat.co.uk' },
+            { name: 'AI agents' },
+            { name: 'Nutri Gym', href: '/apps/nutri-gym.html' },
+            { name: 'Wellbeing', href: '/apps/wellbeing.html' },
+          ],
+          document.getElementById('tags')
+        )
+      : null;
+  if (constellation) scene.add(constellation.group);
 
   // ---------- The globe on the opening screen (home view only) ----------
   const globe = VIEW === 'home' ? createGlobe() : null;
@@ -393,7 +348,7 @@ function start() {
     drift += dt * (0.055 + Math.min(speed, 1.5) * 0.9) * (reduced ? 0 : 1);
     U.uDrift.value.set(-drift, 0, drift * 0.12);
 
-    // Plane: cruising, climbing a little towards the lanterns at the end.
+    // Plane: cruising, climbing a little towards the constellation at the end.
     const climb = VIEW === 'home' ? smooth(0.8, 1.0, p) : 0;
     planePos.set(0, 2.15 + climb * 0.5 + Math.sin(time * 0.9) * 0.05, 0);
     heading.position.copy(planePos);
@@ -436,17 +391,13 @@ function start() {
       U['u' + slot + 'On'].value = smooth(-9, -4, L.x) * (L.appear ? smooth(L.appear[0], L.appear[1], p) : 1);
     });
 
-    // Lanterns drift in for the last stretch and gather round the plane.
-    const arrive = VIEW === 'home' ? smooth(0.8, 0.95, p) : 0;
-    lanterns.visible = arrive > 0.001;
-    lanterns.position.set(planePos.x + (1 - arrive) * 26, planePos.y, planePos.z);
-    for (const g of lanterns.children) {
-      const d = g.userData;
-      g.position.y = d.base[1] + Math.sin(time * 0.6 + d.phase) * 0.12;
-      g.rotation.y = -0.5 + Math.sin(time * 0.3 + d.phase) * 0.25;
-      g.rotation.z = Math.sin(time * 0.4 + d.phase) * 0.08;
-      d.body.material.opacity = arrive;
-      d.light.material.opacity = arrive * (0.42 + 0.12 * Math.sin(time * 1.3 + d.phase));
+    // The constellation blooms ahead of the plane over the last stretch.
+    if (constellation) {
+      const arrive = smooth(0.8, 0.95, p);
+      const wide = smooth(0.7, 1.5, camera.aspect); // smaller and higher on narrow screens
+      constellation.group.position.set(planePos.x + 6.2, planePos.y + 1.45 + (1 - wide) * 2.3, planePos.z - 0.95 * wide);
+      constellation.group.scale.setScalar(0.36 + 0.64 * wide);
+      constellation.update(arrive, time, camera, renderer.domElement.height, reduced);
     }
 
     if (globe) globe.update(p, time, camera, sunDir, renderer.domElement.height, reduced, dt);

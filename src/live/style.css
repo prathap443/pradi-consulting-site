@@ -106,6 +106,36 @@ h1 {
 
 html.on-globe, html.on-globe body { cursor: grab; }
 
+/* ---------- Software constellation: name tags and the agent loop ---------- */
+#tags { position: fixed; inset: 0; z-index: 3; pointer-events: none; opacity: 0; visibility: hidden; }
+.tag {
+  position: absolute; left: 0; top: 0; margin: -2.3rem 0 0 0.9rem; padding: 0.28rem 0.6rem;
+  font: 600 0.8rem/1.2 var(--body, inherit); letter-spacing: 0.01em; white-space: nowrap;
+  color: #ffe9c4; background: rgba(40, 14, 6, 0.62); border: 1px solid rgba(255, 176, 96, 0.55); border-radius: 3px;
+  text-decoration: none; pointer-events: auto; will-change: transform;
+}
+.tag::before { content: ''; position: absolute; left: -0.9rem; bottom: -0.55rem; width: 0.9rem; height: 1px; background: rgba(255, 176, 96, 0.7); transform-origin: right; transform: rotate(-38deg); }
+a.tag:hover, a.tag:focus-visible { color: #1c0a04; background: #ffc56b; border-color: #ffc56b; }
+.tag-hub { background: rgba(255, 197, 107, 0.16); }
+
+.agent { margin-top: 1.3rem; max-width: 27rem; padding: 0.85rem 1rem; border: 1px solid rgba(255, 176, 96, 0.45); border-radius: 4px; background: rgba(40, 14, 6, 0.4); }
+.agent-title { margin: 0 0 0.5rem; font-weight: 600; font-size: 0.86rem; color: #ffd9a0; }
+.agent ol { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.28rem; font-size: 0.9rem; }
+.chapter .agent li { position: relative; padding: 0 0 0 1.5rem; border: 0; font-size: inherit; opacity: 0.45; animation: agent-step 7.5s infinite; }
+.chapter .agent li:last-child { border: 0; }
+.agent li::before { content: ''; position: absolute; left: 0.1rem; top: 0.42em; width: 0.62rem; height: 0.62rem; border-radius: 50%; border: 1.5px solid #ffb060; animation: agent-dot 7.5s infinite; }
+.agent li:nth-child(2), .agent li:nth-child(2)::before { animation-delay: 2s; }
+.agent li:nth-child(3), .agent li:nth-child(3)::before { animation-delay: 4s; }
+@keyframes agent-step { 0%, 4% { opacity: 0.45; } 10%, 82% { opacity: 1; } 92%, 100% { opacity: 0.45; } }
+@keyframes agent-dot {
+  0%, 4% { background: transparent; box-shadow: none; }
+  10%, 24% { background: transparent; box-shadow: 0 0 0 4px rgba(255, 176, 96, 0.28); }
+  30%, 82% { background: #ffb060; box-shadow: none; }
+  92%, 100% { background: transparent; }
+}
+@media (prefers-reduced-motion: reduce) { .agent li, .agent li::before { animation: none; opacity: 1; } }
+.no-gl #tags { display: none; }
+
 /* ---------- Universities guide ---------- */
 .h1-guide { font-size: clamp(3.2rem, 1.8rem + 6.4vw, 7.4rem); line-height: 0.92; }
 .independent { margin-top: 1.4rem; padding-top: 0.9rem; border-top: 1px solid var(--rule); max-width: 27rem; font-size: 0.94em; }
@@ -181,6 +211,9 @@ html.on-globe, html.on-globe body { cursor: grab; }
   .actions { margin-top: 1.1rem; }
   .hint { margin-top: 1.4rem; }
   .products li { grid-template-columns: 6.6rem 1fr; }
+  .agent { margin-top: 0.8rem; padding: 0.6rem 0.8rem; }
+  .agent ol { font-size: 0.84rem; }
+  #tags { display: none; }
   .uni dl { margin-top: 0.9rem; font-size: 0.93em; }
   .uni dl div { grid-template-columns: 6.6rem 1fr; gap: 0.8rem; padding: 0.42rem 0; }
   .uni .lede { font-size: 1em; }
