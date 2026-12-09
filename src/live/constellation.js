@@ -76,7 +76,7 @@ export function createConstellation(nodes, tagLayer) {
   const centres = nodes.map((n, i) => {
     if (i === 0) return hub.clone();
     const a = Math.PI / 2 + ((i - 1) / ring) * Math.PI * 2;
-    return new THREE.Vector3(gauss() * 0.9, Math.sin(a) * 2.25, Math.cos(a) * 3.5);
+    return new THREE.Vector3(gauss() * 0.9, Math.sin(a) * 2.25, Math.cos(a) * 3.05);
   });
 
   // Dots
