@@ -400,7 +400,7 @@ function start() {
       const wide = smooth(0.7, 1.5, camera.aspect); // smaller and higher on narrow screens
       constellation.group.position.set(planePos.x + 6.2, planePos.y + 1.45 + (1 - wide) * 2.3, planePos.z - 0.95 * wide);
       constellation.group.scale.setScalar(0.36 + 0.64 * wide);
-      constellation.update(arrive, time, camera, renderer.domElement.height, reduced);
+      constellation.update(arrive, time, camera, renderer.domElement.height, reduced, flight.getBoundingClientRect().bottom > window.innerHeight * 0.6);
     }
 
     if (globe) globe.update(p, time, camera, sunDir, renderer.domElement.height, reduced, dt);

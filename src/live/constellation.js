@@ -233,10 +233,11 @@ export function createConstellation(nodes, tagLayer) {
 
   return {
     group,
-    update(arrive, time, camera, pixelHeight, reduced) {
+    update(arrive, time, camera, pixelHeight, reduced, onStage = true) {
       group.visible = arrive > 0.001;
       tagLayer.style.opacity = String(THREE.MathUtils.smoothstep(arrive, 0.75, 1));
-      tagLayer.style.visibility = arrive > 0.75 ? 'visible' : 'hidden';
+      // Tags go away with the flight, so they cannot sit unseen over the sections below and catch clicks.
+      tagLayer.style.visibility = arrive > 0.75 && onStage ? 'visible' : 'hidden';
       if (!group.visible) return;
       const t = reduced ? 0 : time;
       shared.uTime.value = t;
