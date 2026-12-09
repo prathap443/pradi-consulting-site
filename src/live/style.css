@@ -98,6 +98,10 @@ h1 {
 .chapter li { padding: 0.65rem 0; border-top: 1px solid var(--rule); }
 .chapter li:last-child { border-bottom: 1px solid var(--rule); }
 
+#products h2 { font-size: clamp(2.2rem, 1.5rem + 2.4vw, 3.6rem); margin-bottom: 0.7rem; }
+#products .products { max-width: 31rem; margin-top: 1rem; }
+#products .products li { padding: 0.42rem 0; }
+@media (max-height: 800px) { #products .agent { display: none; } }
 .products li { display: grid; grid-template-columns: 8.2rem 1fr; gap: 1rem; align-items: baseline; }
 .products a { font-family: var(--display); font-size: 1.3rem; text-decoration-color: transparent; transition: text-decoration-color 0.15s ease; }
 .products a strong { font-weight: 420; }

@@ -166,6 +166,8 @@ function start() {
             { name: 'AI agents' },
             { name: 'Nutri Gym', href: '/apps/nutri-gym.html' },
             { name: 'Wellbeing', href: '/apps/wellbeing.html' },
+            { name: 'Sparebay', href: 'https://sparebay.co.uk/' },
+            { name: 'DataGuard', href: 'https://www.dataguard.services/' },
           ],
           document.getElementById('tags')
         )
