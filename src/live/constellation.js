@@ -216,7 +216,10 @@ export function createConstellation(nodes, tagLayer) {
     el.textContent = n.name;
     if (n.href) {
       el.href = n.href;
-      if (/^https?:/.test(n.href)) el.rel = 'noopener';
+      if (/^https?:/.test(n.href)) {
+        el.target = '_blank'; // other sites open in a new tab; our own pages stay in this one
+        el.rel = 'noopener';
+      }
     }
     el.addEventListener('pointerenter', () => (hot = i));
     el.addEventListener('pointerleave', () => (hot = -1));
