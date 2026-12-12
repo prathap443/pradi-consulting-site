@@ -1,0 +1,123 @@
+<!doctype html>
+<html lang="en-GB">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Privacy policy: Pradi Social Publisher | Pradi Consulting</title>
+    <meta name="description" content="How Pradi Social Publisher, Pradi Consulting's internal publishing tool, uses Google, YouTube and Instagram data." />
+    <meta name="theme-color" content="#0d1433" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="/src/legal.css" />
+  </head>
+  <body>
+    <header class="top">
+      <a class="wordmark" href="/" aria-label="Pradi Consulting home">
+        <svg viewBox="0 0 32 32" width="26" height="26" aria-hidden="true"><path d="M2 14 30 3 19 29l-4-11z" fill="currentColor" /></svg>
+        <span>Pradi Consulting</span>
+      </a>
+      <nav aria-label="Main"><a href="/">Home</a></nav>
+    </header>
+
+    <main>
+      <article>
+        <p class="eyebrow">Privacy policy</p>
+        <h1>Pradi Social Publisher</h1>
+        <p class="lede">
+          Pradi Social Publisher is an internal tool that Pradi Consulting Limited uses to schedule and
+          publish our own short promotional videos to our own YouTube channels and Instagram accounts.
+          It is not offered to the public, and only Pradi Consulting staff sign in to it.
+        </p>
+        <p class="meta">Last updated: 12 December 2026</p>
+
+        <h2>Who we are</h2>
+        <p>
+          Pradi Consulting Limited, a company registered in England and Wales, is the data controller for
+          this tool. Contact: <a href="mailto:roledone@sparebay.co.uk">roledone@sparebay.co.uk</a>.
+        </p>
+
+        <h2>What the tool does</h2>
+        <ul>
+          <li>Reads video files that we have uploaded to our own private cloud storage.</li>
+          <li>Publishes those videos, with titles and captions we write, to our own YouTube channels and Instagram accounts at times we choose.</li>
+          <li>Records whether each post succeeded, with the link to the published post.</li>
+        </ul>
+        <p>It does not read, collect or analyse anyone else's content, comments, messages or viewing data.</p>
+
+        <h2>Google and YouTube data</h2>
+        <p>When we connect one of our own YouTube channels, the tool asks Google for these permissions:</p>
+        <table>
+          <thead><tr><th>Permission</th><th>Why we need it</th></tr></thead>
+          <tbody>
+            <tr><td><code>youtube.upload</code></td><td>To upload our own videos to the connected channel.</td></tr>
+            <tr><td><code>youtube.readonly</code></td><td>Only to read the connected channel's ID and name, so the tool knows which channel it is posting to.</td></tr>
+          </tbody>
+        </table>
+        <p>
+          We store a Google refresh token for each connected channel, plus the channel's ID and name.
+          We do not access or store YouTube viewer data, analytics, comments, subscribers or any other
+          person's data.
+        </p>
+        <p>
+          Pradi Social Publisher uses YouTube API Services. By using it you are also bound by the
+          <a href="https://www.youtube.com/t/terms">YouTube Terms of Service</a>, and Google's handling of
+          data is described in the <a href="https://policies.google.com/privacy">Google Privacy Policy</a>.
+        </p>
+        <p>
+          Our use and transfer of information received from Google APIs adheres to the
+          <a href="https://developers.google.com/terms/api-services-user-data-policy">Google API Services User Data Policy</a>,
+          including the Limited Use requirements.
+        </p>
+
+        <h2>Instagram and Meta data</h2>
+        <p>
+          When we connect one of our own Instagram professional accounts through Meta's login, the tool
+          receives an access token with permission to read the account's basic profile (ID and username)
+          and to publish content to it. We store that token and the account's ID and username. We do not
+          access followers, messages, comments or insights.
+        </p>
+
+        <h2>How the data is kept safe</h2>
+        <ul>
+          <li>Access tokens are stored encrypted in Microsoft Azure Key Vault in the UK, not in our database or code.</li>
+          <li>The tool's database (hosted by Supabase in the London region) holds only account IDs, names, post schedules, captions, post status and links.</li>
+          <li>Videos stay in private Azure storage. Platforms receive a link that works for no more than two hours.</li>
+          <li>Only Pradi Consulting staff can sign in to the tool or its systems.</li>
+        </ul>
+
+        <h2>Sharing</h2>
+        <p>
+          We do not sell, rent or share data from Google, YouTube, Instagram or Meta with anyone. We do not
+          use it for advertising, and we do not use it to train artificial intelligence or machine learning
+          models. The only transfers are the uploads we deliberately make to our own channels and accounts.
+        </p>
+
+        <h2>How long we keep it</h2>
+        <p>
+          Tokens are kept while a channel or account stays connected and are deleted within 30 days of
+          disconnecting it. Post records are kept for up to two years so we can see what was published.
+        </p>
+
+        <h2>Removing access</h2>
+        <ul>
+          <li>Google and YouTube: remove "Pradi Social Publisher" at <a href="https://myaccount.google.com/permissions">myaccount.google.com/permissions</a>.</li>
+          <li>Instagram: remove the app in Meta Business Settings (Business assets → Apps) or in Instagram under Settings → Website permissions → Apps and websites.</li>
+          <li>Or email us and we will disconnect the account and delete its tokens.</li>
+        </ul>
+
+        <h2>Your rights</h2>
+        <p>
+          Under UK data protection law you can ask what we hold about you, ask us to correct or delete it,
+          and complain to the Information Commissioner's Office (<a href="https://ico.org.uk">ico.org.uk</a>).
+          Email <a href="mailto:roledone@sparebay.co.uk">roledone@sparebay.co.uk</a> for any request.
+        </p>
+
+        <h2>Changes</h2>
+        <p>If this policy changes, we will update this page and the date at the top.</p>
+      </article>
+    </main>
+
+    <footer class="foot">
+      <p>© 2026 Pradi Consulting Limited. Registered in England and Wales.</p>
+    </footer>
+  </body>
+</html>
