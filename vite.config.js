@@ -15,6 +15,7 @@ export default defineConfig({
       input: {
         main: resolve(root, 'index.html'),
         privacySocialPublisher: resolve(root, 'privacy/social-publisher/index.html'),
+        termsSocialPublisher: resolve(root, 'terms/social-publisher/index.html'),
       },
     },
   },

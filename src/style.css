@@ -385,6 +385,9 @@ h1 {
 .foot p {
   margin: 0;
 }
+.foot .tool-note {
+  flex-basis: 100%;
+}
 
 /* ---------- Small screens ---------- */
 
